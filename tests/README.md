@@ -30,7 +30,7 @@ Bei jedem Push laufen sie automatisch auf GitHub (`.github/workflows/tests.yml`,
 | `12-tipp-spiel-zwei-handys` | Tipp-Spiel über zwei Geräte, keine doppelten Punkte |
 | `13-rundgang` | erster Start, Kiste, alle Extras, Rewind, Swipen, alle Designs/Bereiche/Reiter |
 | `14-abos-besetzung` | Eure Abos, Jetzt im Abo, Regie & Besetzung, „Mehr mit …“ |
-| `15-videothek` | Videothek: flache Regalwand (Regale, Hülle nehmen, Aktionen), 3D-Regalwand mit Software-WebGL |
+| `15-videothek` | Videothek: flache Regalwand (Regale, Hülle nehmen, Aktionen, Suche, Filter, Pfeiltasten), 3D mit Software-WebGL (Theke mit Deko, Suche mit Kameraflug, Kassette einlegen, Filter, Gang-Übersicht, Tastatur, Begehen) |
 
 Neue Tests: Datei `NN-name.test.js` anlegen und `L.run('Name', async (browser, t) => { … t.ok(bedingung, 'Text', info) … })`
 verwenden. Seitenfehler werden über `t.watch(page)` automatisch zu einer fehlgeschlagenen Prüfung.
