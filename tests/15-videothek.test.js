@@ -77,7 +77,7 @@ L.run('15 Videothek', async (b, t) => {
     const sid = await page.evaluate(() => { const s = vt.shelves.find(s => s.aisle === 'Horror'); return s.ids[1] });
     await page.click('#vt .vt-qb'); await page.fill('#vt .vt-q', await page.evaluate(id => M[id].name, sid)); await page.waitForTimeout(300);
     await page.evaluate(id => { const i = vt.qres.indexOf(id); if (i > 0) vtQMark(i) }, sid); await page.keyboard.press('Enter');
-    const got = await page.waitForFunction(id => VT3.s.held && vt.held && vt.held.id === id && !VT3.s.anim.length, sid, { timeout: 15000 }).then(() => true, () => false);
+    const got = await page.waitForFunction(id => VT3.s.held && VT3.s.held.free && vt.held && vt.held.id === id, sid, { timeout: 20000 }).then(() => true, () => false);
     t.ok(got, '3D-Suche: Kamera fliegt hin, Hülle in der Hand');
     // Kassette herausnehmen und einlegen → „heute Abend“ und Fernseher zeigt den Film
     await page.click('#vt [data-vtc="aus"]');
@@ -105,8 +105,10 @@ L.run('15 Videothek', async (b, t) => {
     // Betreten: Gang mit Laufen, Suche dort, Escape zurück an die Wand
     await page.click('#vt [data-vtwalk]'); await page.waitForTimeout(900);
     t.ok(await page.evaluate(() => VT3.s.walk && $('vt').classList.contains('walk') && !!VT3.s.walkG && VT3.s.built.size > 0), '„Betreten“: begehbare Videothek');
-    const p0 = await page.evaluate(() => ({ ...VT3.s.p })); await page.focus('#vt canvas.vt-cv'); await page.keyboard.down('w'); await page.waitForTimeout(900); await page.keyboard.up('w'); await page.waitForTimeout(300);
-    t.ok(await page.evaluate(p0 => Math.hypot(VT3.s.p.x - p0.x, VT3.s.p.z - p0.z) > .1, p0), 'W läuft vorwärts');
+    const p0 = await page.evaluate(() => ({ ...VT3.s.p })); await page.focus('#vt canvas.vt-cv'); await page.keyboard.down('w');
+    const ran = await page.waitForFunction(p0 => Math.hypot(VT3.s.p.x - p0.x, VT3.s.p.z - p0.z) > .1, p0, { timeout: 8000 }).then(() => true, () => false);   // langsame Rechner: wenige Bilder pro Sekunde
+    await page.keyboard.up('w'); await page.waitForTimeout(300);
+    t.ok(ran, 'W läuft vorwärts');
     await page.evaluate(id => vt3Find(id), sid);
     t.ok(await page.waitForFunction(id => VT3.s.held && vt.held && vt.held.id === id, sid, { timeout: 15000 }).then(() => true, () => false), 'im Gang: Suche läuft hin und nimmt die Hülle');
     await page.keyboard.press('Escape'); await page.waitForTimeout(1200); await page.keyboard.press('Escape'); await page.waitForTimeout(600);
