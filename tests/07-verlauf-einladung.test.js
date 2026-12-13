@@ -1,12 +1,14 @@
 // Verlauf-Menü, Reaktionen, Einladung über zwei Geräte, Kalender-Datei, Demnächst, Blatt wegziehen, Scrim, Haptik-Schalter
 const L = require('./lib.js');
 const Q = v => { chShow = () => {}; if (chOn) { chOn = false; chRender() } cState = 'ok'; mvLevel = () => {}; mvBadge = () => {}; toastMsg = ''; topTab = 'film'; S = ST.film; view = v; render() };
+// Uhr der Testseiten auf heute 15:00 Uhr: sonst gibt es abends keine Uhrzeiten mehr zur Auswahl (nur „Jetzt“ und „Morgen 20:00“)
+const T15 = (() => { const d = new Date(); d.setHours(15, 0, 0, 0); return d })();
 const banner = p => p.evaluate(() => document.getElementById('mvtn').textContent.replace(/\s+/g, ' ').trim());
 L.run('07 Verlauf, Reaktionen, Einladung', async (b, t) => {
   const dump = await L.makeData(b);
   // Gerät A (Johann)
   const A = await L.ctx(b, L.M_VP, Object.assign({}, dump, { 'anime-theme-v1': 'light', 'wl-howto-hide': '1', 'wl-ach-seen-joh': '[]' })); t.watch(A.page, 'A');
-  const p = A.page; await p.goto(L.BASE); await p.waitForTimeout(1500); await p.evaluate(Q, 'joh'); await p.addStyleTag({ content: L.HIDE });
+  const p = A.page; await p.clock.install({ time: T15 }); await p.goto(L.BASE); await p.waitForTimeout(1500); await p.evaluate(Q, 'joh'); await p.addStyleTag({ content: L.HIDE });
   await p.evaluate(() => { tab = 'hist'; render() }); await p.waitForTimeout(400);
   const both = await p.evaluate(() => { const d = C().done.find(d => rt(d.id, 'jos') && rt(d.id, 'joh')); return d && d.id });
   t.ok(!!both, 'Verlauf hat einen Titel mit beiden Bewertungen');
@@ -42,7 +44,7 @@ L.run('07 Verlauf, Reaktionen, Einladung', async (b, t) => {
   const storeA = await L.dumpLS(p); await A.c.close();
   // Gerät B (Josefine)
   const B = await L.ctx(b, L.M_VP, Object.assign({}, storeA, { 'wl-user': 'jos', 'anime-theme-v1': 'baby', 'wl-th-intro': L.today() + 'baby', 'wl-howto-hide': '1', 'wl-ach-seen-jos': '[]' })); t.watch(B.page, 'B');
-  const q = B.page; await q.goto(L.BASE); await q.waitForTimeout(1500); await q.evaluate(Q, 'jos'); await q.addStyleTag({ content: L.HIDE }); await q.waitForTimeout(500);
+  const q = B.page; await q.clock.install({ time: T15 }); await q.goto(L.BASE); await q.waitForTimeout(1500); await q.evaluate(Q, 'jos'); await q.addStyleTag({ content: L.HIDE }); await q.waitForTimeout(500);
   t.ok(/lädt dich ein/.test(await banner(q)), 'B: Banner zeigt die Einladung', await banner(q));
   t.ok(await q.evaluate(() => newsList().some(n => n.inv)), 'B: Glocke meldet die Einladung');
   await q.click('#mvtn [data-mvinv="1"]'); await q.waitForTimeout(900);
@@ -55,7 +57,7 @@ L.run('07 Verlauf, Reaktionen, Einladung', async (b, t) => {
   const storeB = await L.dumpLS(q); await B.c.close();
   // Gerät A wieder
   const A2 = await L.ctx(b, L.M_VP, Object.assign({}, storeB, { 'wl-user': 'joh', 'anime-theme-v1': 'light' })); t.watch(A2.page, 'A2');
-  const r = A2.page; await r.goto(L.BASE); await r.waitForTimeout(1500); await r.evaluate(Q, 'joh'); await r.addStyleTag({ content: L.HIDE }); await r.waitForTimeout(400);
+  const r = A2.page; await r.clock.install({ time: T15 }); await r.goto(L.BASE); await r.waitForTimeout(1500); await r.evaluate(Q, 'joh'); await r.addStyleTag({ content: L.HIDE }); await r.waitForTimeout(400);
   t.ok(/Josefine ist dabei/.test(await banner(r)), 'A: Banner „Josefine ist dabei“', await banner(r));
   const [dl] = await Promise.all([r.waitForEvent('download', { timeout: 5000 }).catch(() => null), r.click('#mvtn [data-mvics="inv"]')]);
   let ics = ''; if (dl) ics = require('fs').readFileSync(await dl.path(), 'utf8');
