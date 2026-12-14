@@ -108,8 +108,9 @@ L.run('15 Videothek', async (b, t) => {
     await page.click('#vt [data-vtc="aus"]');
     t.ok(await page.waitForFunction(() => VT3.s.held.tape && VT3.s.held.tape.out && !VT3.s.held.tape.busy && !!document.querySelector('#vt [data-vtc="ein"]'), null, { timeout: 10000 }).then(() => true, () => false), 'Kassette gleitet aus der Hülle, „Einlegen“ erscheint');
     await page.click('#vt [data-vtc="ein"]');
-    const tn = await page.waitForFunction(id => (mvTonight() || {}).id === id && VT3.s.deco.tvId === id && VT3.s.held && !VT3.s.held.tape.out && !VT3.s.held.tape.busy && !!document.querySelector('#vt [data-vtc="aus"]'), sid, { timeout: 25000 }).then(() => true, () => false);
-    t.ok(tn, 'Einlegen: läuft heute Abend, Fernseher zeigt ihn, Kassette zurück in der Hülle');
+    // braucht rund sechs gezeichnete Bilder; Software-WebGL auf dem Prüfrechner schafft hier zum Teil nur eins alle 4 s
+    const tn = await page.waitForFunction(id => (mvTonight() || {}).id === id && VT3.s.deco.tvId === id && VT3.s.held && !VT3.s.held.tape.out && !VT3.s.held.tape.busy && !!document.querySelector('#vt [data-vtc="aus"]'), sid, { timeout: 60000 }).then(() => true, () => false);
+    t.ok(tn, 'Einlegen: läuft heute Abend, Fernseher zeigt ihn, Kassette zurück in der Hülle', tn ? '' : await page.evaluate(id => { const S = VT3.s, H = S.held, tp = H && H.tape; return JSON.stringify({ tonight: (mvTonight() || {}).id === id, tv: S.deco.tvId === id, held: !!H, out: tp && tp.out, busy: tp && tp.busy, aus: !!document.querySelector('#vt [data-vtc="aus"]'), anim: S.anim.length, paint: S.paint.length, bildMs: Math.round(S.fc || 0) }) }, sid));
     await page.keyboard.press('Escape'); await until(() => !VT3.s.held && !vt.held);
     // Lichtkegel in 3D: Farben der unpassenden Hüllen werden dunkel
     await page.click('#vt [data-vtfl="short"]'); await page.waitForTimeout(600);
