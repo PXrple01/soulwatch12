@@ -7031,7 +7031,7 @@ function vt3Stream(S){const cp=S.cam.position;
 // Cover nachladen und Zellen neu malen (begrenzte Zeit pro Bild), die nächsten zuerst
 function vt3PaintStep(S){if(!S.paint.length)return;const t0=performance.now(),cp=S.cam.position,dist=it=>{const U2=it.mesh.userData,bx=U2.boxes[it.i];return Math.hypot((U2.gx||0)+(U2.gs||1)*bx.x-cp.x,S.walk?(U2.gz||0)-cp.z:0)};
   S.paint.sort((a,b)=>dist(a)-dist(b));let started=0;while(S.paint.length&&started<6&&performance.now()-t0<6){const it=S.paint.shift();if(!it.mesh.parent)continue;started++;const U2=it.mesh.userData,id=U2.ids[it.i],m=vtM(id);
-    (async()=>{await vtMImgs(m,U2.face&&!!m.logo);if(U2.face){const im=await vtImgsLoad(id);m.logo=im.logo;if(m.logo)m._logo=await vtImg(m.logo)}if(!it.mesh.parent)return;vt3Cell(S,it.mesh,it.i,m);U2.tx.needsUpdate=true;S.dirty=true})()}}
+    (async()=>{await vtMImgs(m,U2.face&&!!m.logo);if(U2.face){const im=await vtImgsLoad(id);m.logo=im.logo;if(m.logo)m._logo=await vtImg(m.logo)}if(!it.mesh.parent)return;vt3Cell(S,it.mesh,it.i,m);U2.tx.needsUpdate=true;S.pdirty=true})()}}
 // ---------- Theke am Eingang: Fernseher, Popcorn, Pappaufsteller, Neonschrift ----------
 const VT3_GLB={};
 function vt3Glb(T,url){return fetch(url).then(r=>{if(!r.ok)throw Error("glb");return r.arrayBuffer()}).then(buf=>new Promise((res,rej)=>new T.GLTFLoader().parse(buf,"",g=>{let mesh=null;g.scene.updateMatrixWorld(true);g.scene.traverse(o=>{if(o.isMesh&&!mesh)mesh=o});if(!mesh)return rej(Error("mesh"));
@@ -7132,10 +7132,10 @@ function vt3Loop(){const S=VT3.s;if(!S)return;S.raf=requestAnimationFrame(vt3Loo
   if(S.anim.length){const A=S.animRun=S.anim;S.anim=[];const keep=A.filter(a=>{if(a.dead)return false;const k=Math.min(1,(now-a.t0)/a.ms),e=a.ease?a.ease(k):1-Math.pow(1-k,3);a.fn(e,k);return k<1||(a.done&&a.done(),false)});S.animRun=null;S.anim=keep.filter(a=>!a.dead).concat(S.anim);S.dirty=true}   // done() darf neue Animationen starten
   const cam=S.cam;if(S.walk){vt3ClampW(S);cam.position.set(S.p.x,VT3_EYE,S.p.z);cam.rotation.set(S.p.pitch,S.p.yaw,0,"YXZ")}else{vt3Clamp(S);cam.position.set(S.x,S.y,S.d);cam.rotation.set(-.04,0,0,"XYZ")}
   vt3KeyPos(S);if(now>S.moodT){S.moodT=now+60000;vt3Mood(S);vt3Stamp(S)}
-  if(S.drew){const f=now-S.drew;S.fc=S.fc?S.fc*.7+f*.3:f;S.drew=0}   // Bildzeit messen: auf langsamen Geräten zeichnet die Dauerbewegung seltener, Eingaben bleiben flüssig
+  if(S.drew){const f=now-S.drew;S.fc=S.fc?S.fc*.7+f*.3:f;S.drew=0}if(S.pdirty&&now-(S.lastDraw||0)>=Math.max(32,(S.fc||0)*2)){S.pdirty=false;S.dirty=true}   // Bildzeit messen: auf langsamen Geräten zeichnet die Dauerbewegung seltener, Eingaben bleiben flüssig
   if(vt3AmbOn(S)){if(now-S.ambT>=Math.max(32,(S.fc||0)*2)){vt3Amb(S,Math.min(.1,(now-(S.ambT||now))/1000));S.ambT=now;S.dirty=true}}else S.ambT=0;
   vt3Stream(S);vt3PaintStep(S);vt3Flicker(S,now);vt3TvStep(S,now);if(S.cur&&!S.cur.mesh)vt3CurShow(S);if(S.held&&S.held.free)vt3HeldPose(S);
-  if(S.dirty){S.dirty=false;vt3Draw(S);S.drew=now;vt3MapDraw(S);if(S.cur&&S.cur.mesh)vt3CurTip(S)}}
+  if(S.dirty){S.dirty=false;S.pdirty=false;vt3Draw(S);S.drew=S.lastDraw=now;vt3MapDraw(S);if(S.cur&&S.cur.mesh)vt3CurTip(S)}}
 // Animationen abbrechen (auch während der Schleife sie gerade abarbeitet)
 function vt3Kill(S,f){for(const L of[S.anim,S.animRun])if(L)for(const a of L)if(f(a))a.dead=true;S.anim=S.anim.filter(a=>!a.dead)}
 // Höhe, auf die ein Regal ausgerichtet wird: Mitte seiner Bretter, bei vielen Brettern die oberen
@@ -7148,7 +7148,7 @@ function vt3Go(aisle){const S=VT3.s;if(!S||S.held)return;vt3CurSet(S,null);S.vx=
 function vt3Loc(S,id){let best=null;for(const b of S.bays)b.boards.forEach((bd,j)=>{const s=vt.shelves[bd.si],i=s.ids.indexOf(id);if(i<bd.off||i>=bd.off+bd.n)return;const L={b:b.k,j,i:i-bd.off,face:!!s.face};if(!best||(best.face&&!L.face))best=L});return best}
 // Kamera fliegt hin, dann wird die Hülle herausgenommen
 function vt3Find(id){const S=VT3.s;if(!S||S.held)return false;const loc=vt3Loc(S,id);if(!loc)return false;vt3CurSet(S,null);vt3HoverClear(S);const b=S.bays[loc.b],lx=vt3SlotX(loc.face,loc.i),ly=VT3_TOP-loc.j*VT3_SP+.106;let tries=0;
-  const take=()=>{if(VT3.s!==S||S.held||!vt)return;const o=S.built.get(b.k),mesh=o&&o.meshes.find(m=>m.userData.j===loc.j);if(!mesh){if(++tries<80)setTimeout(take,50);return}vt3Pick(S,{mesh,i:loc.i})};
+  const take=()=>{if(VT3.s!==S||S.held||!vt)return;const o=S.built.get(b.k),mesh=o&&o.meshes.find(m=>m.userData.j===loc.j);if(!mesh){if(++tries<400)setTimeout(take,50);return}vt3Pick(S,{mesh,i:loc.i})};
   if(S.walk){const side=b.wside,dz=1.05,x=b.wx+(side?-lx:lx),z=side?VT3_CW-dz:dz;vt3WalkTo(S,x,z,side?Math.PI:0,Math.atan2(ly-VT3_EYE,dz+.06),()=>setTimeout(take,120))}
   else{const x0=S.x,y0=S.y,d0=S.d,x1=b.x+lx,d1=Math.min(d0,1.05);S.vx=S.vy=0;S.anim.push({cam:1,t0:performance.now(),ms:calm()?1:Math.min(1500,600+Math.abs(x1-x0)*60),fn:e=>{S.x=x0+(x1-x0)*e;S.y=y0+(ly-y0)*e;S.d=d0+(d1-d0)*e},done:()=>setTimeout(take,120)})}
   return true}
