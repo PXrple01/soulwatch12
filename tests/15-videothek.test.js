@@ -1,6 +1,7 @@
 // Videothek: flache Regalwand (immer) und 3D-Regalwand (wenn der Browser WebGL kann)
 // Regale (eure Listen, Gesehen, Gänge nach Genre), Hülle nehmen, Aktionen, umdrehen, zurückstellen,
 // Suche, Lichtkegel-Filter, Tastatur; in 3D außerdem Theke mit Deko, Kassette einlegen, Gang-Übersicht und „Betreten“
+// v3: Schatten und Leuchten je nach Grafik-Stufe, Ansicht-Menü (Licht Tag/Nacht, VHS-Filter), Popcorn, Ventilatoren, abgegriffene Hüllen
 const L = require('./lib.js');
 const { chromium } = require('playwright');
 const GL_ARGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
@@ -62,9 +63,12 @@ L.run('15 Videothek', async (b, t) => {
     t.ok(on, '3D-Regalwand startet');
     t.ok(await page.evaluate(() => VT3.s.bays.length >= 6 && VT3.s.bays[0].aisle === 'Eure Listen'), 'Regale stehen in der richtigen Reihenfolge');
     const until = (f, a, ms) => page.waitForFunction(f, a, { timeout: ms || 20000 }).then(() => true, () => false);   // langsame Rechner: auf den Zustand warten statt feste Zeiten
+    const fx = await page.evaluate(() => { const S = VT3.s; return { fx: S.fx, shadow: S.r.shadowMap.enabled && S.key.castShadow, bloom: !!(S.comp && S.bloom && S.bloom.enabled), glows: S.glows.size } });
+    t.ok(fx.fx === 'hoch' && fx.shadow && fx.bloom && fx.glows > 3, 'Grafik „Hoch“ am PC: echte Schatten und Leuchten', fx);
     await page.evaluate(() => vt3Go('Gesehen')); await page.waitForTimeout(300); await until(() => !VT3.s.anim.length && !VT3.s.paint.length);
     const hit = await page.evaluate(() => { const S = VT3.s, r = S.cv.getBoundingClientRect(), top = document.querySelector('#vt .vt-top').getBoundingClientRect().bottom; for (const o of S.built.values()) for (const m of o.meshes) if (!m.userData.face) for (let i = 1; i < m.userData.boxes.length; i++) { const bx = m.userData.boxes[i], v = new THREE.Vector3(bx.x, bx.y, bx.z + .06).applyMatrix4(m.matrixWorld).project(S.cam), x = r.left + (v.x + 1) / 2 * r.width, y = r.top + (1 - v.y) / 2 * r.height; if (x > r.left + 30 && x < r.right - 420 && y > top + 30 && y < r.bottom - 60) return { x, y, id: m.userData.ids[i] } } return null });
     t.ok(!!hit, 'Hülle im Gang „Gesehen“ sichtbar');
+    if (hit) t.ok(await page.evaluate(id => vtWear(id) > 0, hit.id), 'Gesehene Filme haben abgegriffene Hüllen', hit.id);
     if (hit) { await page.mouse.click(hit.x, hit.y);
       t.ok(await until(id => !!VT3.s.held && VT3.s.held.free && vt.held && vt.held.id === id, hit.id), '3D: Klick nimmt die Hülle in die Hand');
       await page.click('#vt [data-vtf]');
@@ -74,6 +78,25 @@ L.run('15 Videothek', async (b, t) => {
     // Theke: Fernseher, Popcorn-Maschine und Aufsteller „Film des Monats“ (Modelle aus assets/)
     const deco = await page.waitForFunction(() => { const D = VT3.s.deco; return D && D.scr && D.items.some(i => i.o.children.some(k => k.isMesh && k.geometry.attributes.position.count > 1000 && k.material.map && k !== D.scr)) && D.fdm }, null, { timeout: 20000 }).then(() => true, () => false);
     t.ok(deco, 'Theke: Fernseher, Popcorn-Maschine und Film des Monats stehen');
+    await page.evaluate(() => vt3Go('Theke')); await until(() => !VT3.s.anim.length && !!VT3.s.deco.pop);
+    const pop0 = await page.evaluate(() => VT3.s.deco.pop.P.map(k => k.st + ':' + k.y.toFixed(3)).join());
+    t.ok(await until(p0 => VT3.s.deco.pop.P.map(k => k.st + ':' + k.y.toFixed(3)).join() !== p0, pop0, 10000), 'Theke: Popcorn hüpft in der Maschine');
+    // Ansicht-Menü: Licht, Grafik, VHS-Filter
+    await page.click('#vt [data-vtopt]');
+    t.ok(await until(() => { const p = document.querySelector('#vt .vt-optp'); return !!p && !p.hidden && p.getBoundingClientRect().height > 50 }), 'Ansicht-Menü öffnet sich');
+    const h0 = await page.evaluate(() => { vtOptSet('licht', 'abend'); vt3Mood(VT3.s, true); return VT3.s.hemi.intensity });
+    await page.click('#vt .vt-optp [data-vto="licht|nacht"]');
+    t.ok(await until(h0 => VT3.s.mood === 'nacht' && VT3.s.hemi.intensity < h0 * .8 && localStorage.getItem('wl-vt-licht') === 'nacht', h0), 'Licht „Nacht“ dimmt den Laden');
+    await page.click('#vt .vt-optp [data-vto="licht|tag"]');
+    t.ok(await until(h0 => VT3.s.mood === 'tag' && VT3.s.hemi.intensity > h0, h0), 'Licht „Tag“ macht es heller');
+    await page.click('#vt .vt-optp [data-vto^="vhs"]');
+    t.ok(await until(() => VT3.s.vhs && VT3.s.vhsP && VT3.s.vhsP.enabled && VT3.s.box.classList.contains('vhs') && !document.querySelector('#vt .vt-osd').hidden && /\d\d:\d\d/.test(document.querySelector('#vt .vt-osd').textContent)), 'VHS-Filter mit Camcorder-Datum');
+    await page.click('#vt .vt-optp [data-vto="fx|sparsam"]');
+    t.ok(await until(() => VT3.s.fx === 'sparsam' && !VT3.s.r.shadowMap.enabled && !(VT3.s.bloom && VT3.s.bloom.enabled)), 'Grafik „Sparsam“: ohne Schatten und Leuchten');
+    await page.click('#vt .vt-optp [data-vto^="vhs"]'); await page.click('#vt .vt-optp [data-vto="fx|hoch"]'); await page.click('#vt .vt-optp [data-vto="licht|auto"]');
+    await until(() => VT3.s.fx === 'hoch' && !VT3.s.vhs && VT3.s.r.shadowMap.enabled);
+    await page.keyboard.press('Escape');
+    t.ok(await until(() => document.querySelector('#vt .vt-optp').hidden && VT3.on && document.activeElement && document.activeElement.hasAttribute('data-vtopt')), 'Escape schließt nur das Menü');
     // Suche in 3D: Kamera fliegt hin und nimmt die Hülle heraus
     const sid = await page.evaluate(() => { const s = vt.shelves.find(s => s.aisle === 'Horror'); return s.ids[1] });
     await page.click('#vt .vt-qb'); await page.fill('#vt .vt-q', await page.evaluate(id => M[id].name, sid)); await page.waitForTimeout(300);
@@ -113,6 +136,8 @@ L.run('15 Videothek', async (b, t) => {
     const ran = await page.waitForFunction(p0 => Math.hypot(VT3.s.p.x - p0.x, VT3.s.p.z - p0.z) > .1, p0, { timeout: 8000 }).then(() => true, () => false);   // langsame Rechner: wenige Bilder pro Sekunde
     await page.keyboard.up('w'); await page.waitForTimeout(300);
     t.ok(ran, 'W läuft vorwärts');
+    const fan0 = await page.evaluate(() => VT3.s.fans.length ? VT3.s.fans[0].rotation.y : null);
+    t.ok(fan0 !== null && await until(r0 => VT3.s.fans[0].rotation.y !== r0, fan0, 10000), 'Ventilatoren an der Decke drehen sich');
     await page.evaluate(id => vt3Find(id), sid);
     t.ok(await page.waitForFunction(id => VT3.s.held && vt.held && vt.held.id === id, sid, { timeout: 15000 }).then(() => true, () => false), 'im Gang: Suche läuft hin und nimmt die Hülle');
     await until(() => VT3.s.held && VT3.s.held.free); await page.keyboard.press('Escape'); await until(() => !VT3.s.held && !vt.held); await page.keyboard.press('Escape');
