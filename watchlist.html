@@ -7127,7 +7127,7 @@ function vt3Resize(){const S=VT3.s;if(!S)return;const r=S.box.getBoundingClientR
 function vt3At(S,sx,sy,dist){const r=S.cv.getBoundingClientRect(),v=new S.T.Vector2(sx/r.width*2-1,-(sy/r.height)*2+1),ray=new S.T.Raycaster();S.cam.updateMatrixWorld();ray.setFromCamera(v,S.cam);return ray.ray.origin.clone().add(ray.ray.direction.multiplyScalar(dist))}
 function vt3Clamp(S){const L=S.bays.length?S.bays[S.bays.length-1].x:0;S.x=Math.max(VT3_X0+.25,Math.min(L+.4,S.x));S.y=Math.max(.3,Math.min(1.7,S.y));S.d=Math.max(.42,Math.min(2.6,S.d))}
 function vt3ClampW(S){const p=S.p;p.x=Math.max(VT3_X0-.1,Math.min(S.bays.wEnd+.3,p.x));p.z=Math.max(.62,Math.min(VT3_CW-.62,p.z));p.pitch=Math.max(-.75,Math.min(.6,p.pitch))}
-function vt3Loop(){const S=VT3.s;if(!S)return;S.raf=requestAnimationFrame(vt3Loop);const now=performance.now(),dt=Math.min(.05,(now-(S.t||now))/1000);S.t=now;
+function vt3Loop(){const S=VT3.s;if(!S)return;S.raf=requestAnimationFrame(vt3Loop);const now=performance.now(),dt=Math.min(.1,(now-(S.t||now))/1000);S.t=now;
   if(S.walk)vt3WalkStep(S,dt);else if(!S.drag&&(Math.abs(S.vx)>1e-4||Math.abs(S.vy)>1e-4)){S.x+=S.vx;S.y+=S.vy;S.vx*=.92;S.vy*=.92;S.dirty=true}
   if(S.anim.length){const A=S.animRun=S.anim;S.anim=[];const keep=A.filter(a=>{if(a.dead)return false;const k=Math.min(1,(now-a.t0)/a.ms),e=a.ease?a.ease(k):1-Math.pow(1-k,3);a.fn(e,k);return k<1||(a.done&&a.done(),false)});S.animRun=null;S.anim=keep.filter(a=>!a.dead).concat(S.anim);S.dirty=true}   // done() darf neue Animationen starten
   const cam=S.cam;if(S.walk){vt3ClampW(S);cam.position.set(S.p.x,VT3_EYE,S.p.z);cam.rotation.set(S.p.pitch,S.p.yaw,0,"YXZ")}else{vt3Clamp(S);cam.position.set(S.x,S.y,S.d);cam.rotation.set(-.04,0,0,"XYZ")}

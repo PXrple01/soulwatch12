@@ -93,8 +93,9 @@ L.run('15 Videothek', async (b, t) => {
     t.ok(await until(() => VT3.s.vhs && VT3.s.vhsP && VT3.s.vhsP.enabled && VT3.s.box.classList.contains('vhs') && !document.querySelector('#vt .vt-osd').hidden && /\d\d:\d\d/.test(document.querySelector('#vt .vt-osd').textContent)), 'VHS-Filter mit Camcorder-Datum');
     await page.click('#vt .vt-optp [data-vto="fx|sparsam"]');
     t.ok(await until(() => VT3.s.fx === 'sparsam' && !VT3.s.r.shadowMap.enabled && !(VT3.s.bloom && VT3.s.bloom.enabled)), 'Grafik „Sparsam“: ohne Schatten und Leuchten');
-    await page.click('#vt .vt-optp [data-vto^="vhs"]'); await page.click('#vt .vt-optp [data-vto="fx|hoch"]'); await page.click('#vt .vt-optp [data-vto="licht|auto"]');
-    await until(() => VT3.s.fx === 'hoch' && !VT3.s.vhs && VT3.s.r.shadowMap.enabled);
+    // Bedienung ab hier mit „Mittel“ (Voreinstellung am Handy): echte Schatten kosten in Software-WebGL viel Zeit pro Bild, Leuchten und Bewegung bleiben an
+    await page.click('#vt .vt-optp [data-vto^="vhs"]'); await page.click('#vt .vt-optp [data-vto="fx|mittel"]'); await page.click('#vt .vt-optp [data-vto="licht|auto"]');
+    await until(() => VT3.s.fx === 'mittel' && !VT3.s.vhs && !VT3.s.r.shadowMap.enabled && !!(VT3.s.bloom && VT3.s.bloom.enabled));
     await page.keyboard.press('Escape');
     t.ok(await until(() => document.querySelector('#vt .vt-optp').hidden && VT3.on && document.activeElement && document.activeElement.hasAttribute('data-vtopt')), 'Escape schließt nur das Menü');
     // Suche in 3D: Kamera fliegt hin und nimmt die Hülle heraus
