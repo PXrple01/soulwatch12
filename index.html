@@ -7132,9 +7132,10 @@ function vt3Loop(){const S=VT3.s;if(!S)return;S.raf=requestAnimationFrame(vt3Loo
   if(S.anim.length){const A=S.animRun=S.anim;S.anim=[];const keep=A.filter(a=>{if(a.dead)return false;const k=Math.min(1,(now-a.t0)/a.ms),e=a.ease?a.ease(k):1-Math.pow(1-k,3);a.fn(e,k);return k<1||(a.done&&a.done(),false)});S.animRun=null;S.anim=keep.filter(a=>!a.dead).concat(S.anim);S.dirty=true}   // done() darf neue Animationen starten
   const cam=S.cam;if(S.walk){vt3ClampW(S);cam.position.set(S.p.x,VT3_EYE,S.p.z);cam.rotation.set(S.p.pitch,S.p.yaw,0,"YXZ")}else{vt3Clamp(S);cam.position.set(S.x,S.y,S.d);cam.rotation.set(-.04,0,0,"XYZ")}
   vt3KeyPos(S);if(now>S.moodT){S.moodT=now+60000;vt3Mood(S);vt3Stamp(S)}
-  if(vt3AmbOn(S)){if(now-S.ambT>=32){vt3Amb(S,Math.min(.1,(now-(S.ambT||now))/1000));S.ambT=now;S.dirty=true}}else S.ambT=0;
+  if(S.drew){const f=now-S.drew;S.fc=S.fc?S.fc*.7+f*.3:f;S.drew=0}   // Bildzeit messen: auf langsamen Geräten zeichnet die Dauerbewegung seltener, Eingaben bleiben flüssig
+  if(vt3AmbOn(S)){if(now-S.ambT>=Math.max(32,(S.fc||0)*2)){vt3Amb(S,Math.min(.1,(now-(S.ambT||now))/1000));S.ambT=now;S.dirty=true}}else S.ambT=0;
   vt3Stream(S);vt3PaintStep(S);vt3Flicker(S,now);vt3TvStep(S,now);if(S.cur&&!S.cur.mesh)vt3CurShow(S);if(S.held&&S.held.free)vt3HeldPose(S);
-  if(S.dirty){S.dirty=false;vt3Draw(S);vt3MapDraw(S);if(S.cur&&S.cur.mesh)vt3CurTip(S)}}
+  if(S.dirty){S.dirty=false;vt3Draw(S);S.drew=now;vt3MapDraw(S);if(S.cur&&S.cur.mesh)vt3CurTip(S)}}
 // Animationen abbrechen (auch während der Schleife sie gerade abarbeitet)
 function vt3Kill(S,f){for(const L of[S.anim,S.animRun])if(L)for(const a of L)if(f(a))a.dead=true;S.anim=S.anim.filter(a=>!a.dead)}
 // Höhe, auf die ein Regal ausgerichtet wird: Mitte seiner Bretter, bei vielen Brettern die oberen
