@@ -61,15 +61,16 @@ L.run('15 Videothek', async (b, t) => {
     const on = await page.waitForFunction(() => VT3.on && VT3.s.built.size > 0, null, { timeout: 30000 }).then(() => true, () => false);
     t.ok(on, '3D-Regalwand startet');
     t.ok(await page.evaluate(() => VT3.s.bays.length >= 6 && VT3.s.bays[0].aisle === 'Eure Listen'), 'Regale stehen in der richtigen Reihenfolge');
-    await page.evaluate(() => vt3Go('Gesehen')); await page.waitForTimeout(1500);
+    const until = (f, a, ms) => page.waitForFunction(f, a, { timeout: ms || 20000 }).then(() => true, () => false);   // langsame Rechner: auf den Zustand warten statt feste Zeiten
+    await page.evaluate(() => vt3Go('Gesehen')); await page.waitForTimeout(300); await until(() => !VT3.s.anim.length && !VT3.s.paint.length);
     const hit = await page.evaluate(() => { const S = VT3.s, r = S.cv.getBoundingClientRect(), top = document.querySelector('#vt .vt-top').getBoundingClientRect().bottom; for (const o of S.built.values()) for (const m of o.meshes) if (!m.userData.face) for (let i = 1; i < m.userData.boxes.length; i++) { const bx = m.userData.boxes[i], v = new THREE.Vector3(bx.x, bx.y, bx.z + .06).applyMatrix4(m.matrixWorld).project(S.cam), x = r.left + (v.x + 1) / 2 * r.width, y = r.top + (1 - v.y) / 2 * r.height; if (x > r.left + 30 && x < r.right - 420 && y > top + 30 && y < r.bottom - 60) return { x, y, id: m.userData.ids[i] } } return null });
     t.ok(!!hit, 'Hülle im Gang „Gesehen“ sichtbar');
-    if (hit) { await page.mouse.click(hit.x, hit.y); await page.waitForTimeout(1800);
-      t.ok(await page.evaluate(id => !!VT3.s.held && vt.held && vt.held.id === id, hit.id), '3D: Klick nimmt die Hülle in die Hand');
-      await page.click('#vt [data-vtf]'); await page.waitForTimeout(900);
-      t.ok(await page.evaluate(() => Math.abs(Math.cos(VT3.s.held.ry)) > .9 && Math.cos(VT3.s.held.ry) < 0), '3D: Umdrehen zeigt die Rückseite');
-      await page.keyboard.press('Escape'); await page.waitForTimeout(1200);
-      t.ok(await page.evaluate(() => !VT3.s.held && !vt.held), '3D: Escape stellt zurück') }
+    if (hit) { await page.mouse.click(hit.x, hit.y);
+      t.ok(await until(id => !!VT3.s.held && VT3.s.held.free && vt.held && vt.held.id === id, hit.id), '3D: Klick nimmt die Hülle in die Hand');
+      await page.click('#vt [data-vtf]');
+      t.ok(await until(() => Math.cos(VT3.s.held.ry) < -.9 && !VT3.s.anim.length), '3D: Umdrehen zeigt die Rückseite');
+      await page.keyboard.press('Escape');
+      t.ok(await until(() => !VT3.s.held && !vt.held), '3D: Escape stellt zurück') }
     // Theke: Fernseher, Popcorn-Maschine und Aufsteller „Film des Monats“ (Modelle aus assets/)
     const deco = await page.waitForFunction(() => { const D = VT3.s.deco; return D && D.scr && D.items.some(i => i.o.children.some(k => k.isMesh && k.geometry.attributes.position.count > 1000 && k.material.map && k !== D.scr)) && D.fdm }, null, { timeout: 20000 }).then(() => true, () => false);
     t.ok(deco, 'Theke: Fernseher, Popcorn-Maschine und Film des Monats stehen');
@@ -85,7 +86,7 @@ L.run('15 Videothek', async (b, t) => {
     await page.click('#vt [data-vtc="ein"]');
     const tn = await page.waitForFunction(id => (mvTonight() || {}).id === id && VT3.s.deco.tvId === id && VT3.s.held && !VT3.s.held.tape.out && !VT3.s.held.tape.busy && !!document.querySelector('#vt [data-vtc="aus"]'), sid, { timeout: 25000 }).then(() => true, () => false);
     t.ok(tn, 'Einlegen: läuft heute Abend, Fernseher zeigt ihn, Kassette zurück in der Hülle');
-    await page.keyboard.press('Escape'); await page.waitForTimeout(1200);
+    await page.keyboard.press('Escape'); await until(() => !VT3.s.held && !vt.held);
     // Lichtkegel in 3D: Farben der unpassenden Hüllen werden dunkel
     await page.click('#vt [data-vtfl="short"]'); await page.waitForTimeout(600);
     const dim3 = await page.evaluate(() => { let lo = 0, hi = 0; for (const o of VT3.s.built.values()) for (const m of o.meshes) { const C = m.geometry.attributes.color; for (let i = 0; i < m.userData.ids.length; i++) C.array[i * 72] < .5 ? lo++ : hi++ } return { lo, hi } });
@@ -93,28 +94,31 @@ L.run('15 Videothek', async (b, t) => {
     await page.click('#vt [data-vtfl="short"]'); await page.waitForTimeout(300);
     // Gang-Übersicht: Tippen springt dorthin
     const x0 = await page.evaluate(() => VT3.s.x), mb = await page.locator('#vt .vt-map').boundingBox();
-    await page.mouse.click(mb.x + mb.width * .85, mb.y + mb.height / 2); await page.waitForTimeout(600);
-    t.ok(await page.evaluate(x0 => VT3.s.x > x0 + 5 && /Gang/.test(document.querySelector('#vt .vt-map').getAttribute('aria-valuetext') || ''), x0), 'Gang-Übersicht: Tippen springt weiter nach hinten');
+    await page.mouse.click(mb.x + mb.width * .85, mb.y + mb.height / 2);
+    t.ok(await until(x0 => VT3.s.x > x0 + 5 && /Gang/.test(document.querySelector('#vt .vt-map').getAttribute('aria-valuetext') || ''), x0), 'Gang-Übersicht: Tippen springt weiter nach hinten');
+    await until(() => !VT3.s.anim.length);
     // Tastatur: Pfeile setzen den Cursor, Enter nimmt die Hülle
-    await page.focus('#vt canvas.vt-cv'); await page.keyboard.press('ArrowRight'); await page.waitForTimeout(500);
+    await page.focus('#vt canvas.vt-cv'); await page.keyboard.press('ArrowRight'); await until(() => VT3.s.cur && VT3.s.cur.mesh && !VT3.s.anim.length);
     const cur = await page.evaluate(() => VT3.s.cur && vt.shelves[VT3.s.bays[VT3.s.cur.b].boards[VT3.s.cur.j].si].ids[VT3.s.bays[VT3.s.cur.b].boards[VT3.s.cur.j].off + VT3.s.cur.i]);
     t.ok(!!cur && await page.evaluate(() => document.querySelector('#vt .vt-live').textContent.length > 3), 'Pfeiltaste: Cursor auf einer Hülle, Ansage für Screenreader');
-    await page.keyboard.press('Enter'); await page.waitForTimeout(1800);
-    t.ok(await page.evaluate(id => vt.held && vt.held.id === id, cur), 'Enter nimmt die markierte Hülle');
-    await page.keyboard.press('Escape'); await page.waitForTimeout(1200);
+    await page.keyboard.press('Enter');
+    const took = await page.waitForFunction(id => vt.held && vt.held.id === id && VT3.s.held && VT3.s.held.free, cur, { timeout: 20000 }).then(() => true, () => false);   // langsame Rechner
+    t.ok(took, 'Enter nimmt die markierte Hülle');
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !vt.held && !VT3.s.held, null, { timeout: 20000 }).catch(() => {});
     // Betreten: Gang mit Laufen, Suche dort, Escape zurück an die Wand
-    await page.click('#vt [data-vtwalk]'); await page.waitForTimeout(900);
-    t.ok(await page.evaluate(() => VT3.s.walk && $('vt').classList.contains('walk') && !!VT3.s.walkG && VT3.s.built.size > 0), '„Betreten“: begehbare Videothek');
+    await page.click('#vt [data-vtwalk]');
+    t.ok(await until(() => VT3.s.walk && $('vt').classList.contains('walk') && !!VT3.s.walkG && VT3.s.built.size > 0), '„Betreten“: begehbare Videothek');
     const p0 = await page.evaluate(() => ({ ...VT3.s.p })); await page.focus('#vt canvas.vt-cv'); await page.keyboard.down('w');
     const ran = await page.waitForFunction(p0 => Math.hypot(VT3.s.p.x - p0.x, VT3.s.p.z - p0.z) > .1, p0, { timeout: 8000 }).then(() => true, () => false);   // langsame Rechner: wenige Bilder pro Sekunde
     await page.keyboard.up('w'); await page.waitForTimeout(300);
     t.ok(ran, 'W läuft vorwärts');
     await page.evaluate(id => vt3Find(id), sid);
     t.ok(await page.waitForFunction(id => VT3.s.held && vt.held && vt.held.id === id, sid, { timeout: 15000 }).then(() => true, () => false), 'im Gang: Suche läuft hin und nimmt die Hülle');
-    await page.keyboard.press('Escape'); await page.waitForTimeout(1200); await page.keyboard.press('Escape'); await page.waitForTimeout(600);
-    t.ok(await page.evaluate(() => !VT3.s.walk && !VT3.s.held), 'Escape: erst zurückstellen, dann zurück an die Regalwand');
-    await page.click('#vt .vt-mode'); await page.waitForTimeout(800);
-    t.ok(await page.evaluate(() => vt.mode === 'dom' && !VT3.on && document.querySelectorAll('#vt .vt-sh').length > 5), 'Schalter wechselt zur flachen Regalwand');
+    await until(() => VT3.s.held && VT3.s.held.free); await page.keyboard.press('Escape'); await until(() => !VT3.s.held && !vt.held); await page.keyboard.press('Escape');
+    t.ok(await until(() => !VT3.s.walk && !VT3.s.held), 'Escape: erst zurückstellen, dann zurück an die Regalwand');
+    await page.click('#vt .vt-mode');
+    t.ok(await until(() => vt.mode === 'dom' && !VT3.on && document.querySelectorAll('#vt .vt-sh').length > 5), 'Schalter wechselt zur flachen Regalwand');
     await c.close();
   } finally { await b3.close() }
 });
