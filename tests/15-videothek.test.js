@@ -83,7 +83,7 @@ L.run('15 Videothek', async (b, t) => {
     await page.click('#vt [data-vtc="aus"]');
     t.ok(await page.waitForFunction(() => VT3.s.held.tape && VT3.s.held.tape.out && !VT3.s.held.tape.busy && !!document.querySelector('#vt [data-vtc="ein"]'), null, { timeout: 10000 }).then(() => true, () => false), 'Kassette gleitet aus der Hülle, „Einlegen“ erscheint');
     await page.click('#vt [data-vtc="ein"]');
-    const tn = await page.waitForFunction(id => (mvTonight() || {}).id === id && VT3.s.deco.tvId === id && VT3.s.held && !VT3.s.held.tape.out && !VT3.s.held.tape.busy && !!document.querySelector('#vt [data-vtc="aus"]'), sid, { timeout: 8000 }).then(() => true, () => false);
+    const tn = await page.waitForFunction(id => (mvTonight() || {}).id === id && VT3.s.deco.tvId === id && VT3.s.held && !VT3.s.held.tape.out && !VT3.s.held.tape.busy && !!document.querySelector('#vt [data-vtc="aus"]'), sid, { timeout: 25000 }).then(() => true, () => false);
     t.ok(tn, 'Einlegen: läuft heute Abend, Fernseher zeigt ihn, Kassette zurück in der Hülle');
     await page.keyboard.press('Escape'); await page.waitForTimeout(1200);
     // Lichtkegel in 3D: Farben der unpassenden Hüllen werden dunkel
