@@ -1,6 +1,6 @@
 # Übergabe für eine neue Session – Josefines ♥ Johanns Watchlist
 
-Stand: 14.12.2026 (alles live auf `main`, zuletzt Videothek v1, v2 und v3). Ausführliche Feature-Doku: `uebergabe.md` (immer zuerst lesen, dort steht jedes Update mit Details).
+Stand: 17.12.2026 (alles live auf `main`, zuletzt Videothek v1, v2 und v3). Ausführliche Feature-Doku: `uebergabe.md` (immer zuerst lesen, dort steht jedes Update mit Details).
 
 ## 1. Was das Projekt ist
 - Private PWA-Watchlist für zwei Personen (Josefine = `jos`, Johann = `joh`, gemeinsam = `both`), Sprache Deutsch.
@@ -12,7 +12,7 @@ Stand: 14.12.2026 (alles live auf `main`, zuletzt Videothek v1, v2 und v3). Ausf
 - Arbeits-Branch dieser Session: `claude/relaxed-thompson-jsh0v5` (vorher `claude/gallant-pasteur-7en1qv`). Auf `main` kommt eine Änderung erst, wenn der Nutzer sie freigegeben hat (bei größeren Umbauten zuerst eine Vorschau-Seite als Artifact zeigen); dann `git push origin <branch>:main`.
 - **Live: GitHub Pages** https://pxrple01.github.io/soulwatch12/ – jeder Push auf `main` ist nach 1–2 Min. online (Prüfen: `curl` auf die Seite, z. B. nach einem neuen String oder `jj-watchlist-vNN` in `sw.js`).
 - Netlify (soulwatch.netlify.app) ist **tot** (kostenloses Kontingent aufgebraucht, „Usage exceeded“). Der Nutzer sollte dort Builds stoppen/Seite löschen – das kann Claude nicht.
-- Dateien im Repo: `index.html`, `watchlist.html`, `sw.js` (Cache **`jj-watchlist-v46`**; bei Releases hochzählen), `katalog.js`, `manifest.webmanifest`, `icon-180/192/512.png`, `.nojekyll`, `uebergabe.md`, `supabase-setup.sql`, `SESSION-UEBERGABE.md`, `tests/` (Browser-Tests) und `.github/workflows/tests.yml` (GitHub-Prüfung bei jedem Push), `vendor/three-vt.js` (gekürztes three.js für die Videothek), `assets/*.glb` (Meshy-Modelle: VHS-Hülle, Kassette, Röhrenfernseher, Popcorn-Maschine).
+- Dateien im Repo: `index.html`, `watchlist.html`, `sw.js` (Cache **`jj-watchlist-v47`**; bei Releases hochzählen), `katalog.js`, `manifest.webmanifest`, `icon-180/192/512.png`, `.nojekyll`, `uebergabe.md`, `supabase-setup.sql`, `SESSION-UEBERGABE.md`, `tests/` (Browser-Tests) und `.github/workflows/tests.yml` (GitHub-Prüfung bei jedem Push), `vendor/three-vt.js` (gekürztes three.js für die Videothek), `assets/*.glb` (Meshy-Modelle: VHS-Hülle, Kassette, Röhrenfernseher, Popcorn-Maschine).
 - Commit-Nachrichten auf Deutsch, enden mit den Attribution-Zeilen aus dem System-Hinweis. Keine Modellnamen in Commits/Code.
 
 ## 3. Cloud (Supabase) – Sicherheit!
@@ -29,6 +29,7 @@ In `index.html` gibt es eingespielte Blöcke, die aus Quelldateien gebaut werden
 - JS `// GESCHENK-START…` vor `chList` (Geschenk-Kisten `CH_GIFTS`, aktuell `g1` für beide)
 - CSS `/* BEWEGUNG-START */…` (ganz am Ende) + JS `// BEWEGUNG-START…// BEWEGUNG-END` (direkt vor `render()`): Bewegungs-System, Startseite mit Tipps im freien Platz, Karten mit Haken + Bewertungs-Blatt, Gesten, Animationen 1–31, Symbole Emoji/Linien, Ruhige Szene (Phase 1); Filmabend-Programmheft (`xo.k="fa"`), Heute Abend, „Auf drei!“ (`blind`), rollende Zahlen über `data-odo` (Phase 2); ein Fenster-System (Blatt/Fenster mit × rechts), eine Navigation am Handy (kein Hamburger), Spiel-Ecke-Karte, Verlauf mit ⋯-Menü, Reaktionen, Einladungen, Kalender (.ics), „Demnächst“, Haptik (Phase 3). Details in `uebergabe.md` (Abschnitte „Phase 1“ bis „Phase 3“).
 - CSS `/* ABO-START */…` (nach `UNSLOP-END`) + JS `// ABO-START…// ABO-END` (vor `// BEWEGUNG-END`): „Eure Abos“, „Jetzt im Abo“, Regie & Besetzung, „Mehr mit …“ (Phase 5).
+- JS `// WIDGET-START…// WIDGET-END` (vor dem Start-`cloudPull()`): Bewerten per Link vom Marvel-Widget (`?bewerten=…&titel=…&punkte=…`), Details in `uebergabe.md`.
 - CSS `/* VIDEOTHEK-START */…` (nach `ABO-END`) + JS `// VIDEOTHEK-START…` und `// VIDEOTHEK3D-START…` (vor `// BEWEGUNG-END`): Videothek mit 3D-Regalwand, Theke mit Deko, Kassette, Suche, Lichtkegel-Filter, Gang-Übersicht, Begehen, Hüllen-Malern und flacher Ersatz-Ansicht.
 - Katalog: `katalog.js` wird per `<script src="katalog.js?v=<sha1>">` vor dem App-Skript geladen. Bei Katalog-Änderungen den `?v=`-Wert mitändern, sonst halten Browser und Cache die alte Datei.
 - **Wichtig:** Die Quelldateien (kino.css, extras.css/js, themes.css/js, kiste.css/js, gift.js, Build-Skripte `build_all.sh`, `apply*.py`, Katalog-Pipeline `cat2/*`) lagen nur im Scratchpad der alten Session und sind **nicht** im Repo. In einer neuen Session direkt in `index.html` zwischen den Markern arbeiten (Marker beibehalten!).
@@ -53,7 +54,7 @@ In `index.html` gibt es eingespielte Blöcke, die aus Quelldateien gebaut werden
 - Wikipedia-API (`api.php`) war stark gedrosselt (429) → `Spezial:Exportieren` (POST, viele Seiten pro Anfrage) nutzen. AniList braucht eigenen User-Agent („watchlist-builder/1.0“), Wikimedia-UA ohne persönliche Kontaktdaten.
 
 ## 6. Testen
-- **Testsammlung im Repo:** `cd tests && node run.js` (startet einen eigenen Server, 14 Dateien, ~8 Min.; einzelne: `node run.js 03 14`). Läuft bei jedem Push auch auf GitHub („Actions“). Nach jeder Änderung laufen lassen und neue Funktionen mit einer eigenen `NN-name.test.js` abdecken (Muster in `tests/README.md`).
+- **Testsammlung im Repo:** `cd tests && node run.js` (startet einen eigenen Server, 16 Dateien, ~11 Min.; einzelne: `node run.js 03 14`). Läuft bei jedem Push auch auf GitHub („Actions“). Nach jeder Änderung laufen lassen und neue Funktionen mit einer eigenen `NN-name.test.js` abdecken (Muster in `tests/README.md`).
 - Lokaler Server von Hand: `python3 -m http.server 5178` im Repo-Ordner; Chromium + Playwright sind vorinstalliert (`require('playwright')`).
 - Die Geschenk-Kiste geht nach dem Laden von selbst auf → in Tests nach `goto`: `chShow=()=>{};if(chOn){chOn=false;chRender()}`. Für Tests `cState="ok"` setzen; Testdaten über localStorage (`wl-user`, `wl-code`="x", `wl-howto-hide`, `wl-th-intro`).
 - In der Tiefsee schweben Karten → in Playwright `#grid .card{animation:none}` injizieren.

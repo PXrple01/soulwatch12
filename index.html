@@ -8773,7 +8773,41 @@ mvSetup();
 babySky();barColor();rwLastOpen=rewindWindow(rwNow()).open;
 // Neuerscheinungen: kurz nach dem Start (nach dem Cloud-Abgleich) und dann alle 6 Stunden prüfen, ob die Woche um ist.
 setTimeout(()=>autoCheck(),8000);setTimeout(()=>newFill(),3000);setTimeout(()=>{seaTick();seaToast()},4000);setInterval(mstTick,6000);setInterval(seaTick,36e5);setInterval(()=>autoCheck(),6*3600e3);
-cloudPull();
+// WIDGET-START: Bewerten per Link vom Marvel-Widget auf dem iPhone.
+// Link: …/soulwatch12/?bewerten=<Film-ID>&titel=<Originaltitel>&punkte=<1–10>. Die ID kommt aus dem Katalog (tt…),
+// der Titel hilft bei Filmen, die erst später in den Katalog kommen. Angewendet wird erst nach dem ersten Cloud-Abgleich
+// (sonst überschreibt ihn der Stand aus der Cloud) und erst, wenn klar ist, wer das Gerät benutzt.
+// Der Film zählt dann als gesehen in der eigenen Liste und wird wie jede Änderung hochgeladen.
+let wgLink=null,wgMsg="";
+// Hinweis zeigen; überdeckt ihn beim Start ein anderer (Abzeichen, Staffeln), nach 5 s noch einmal.
+const wgSay=m=>{wgMsg=m;toast(m);setTimeout(()=>{if(toastMsg&&toastMsg!==m)toast(m)},5000)};
+try{const p=new URLSearchParams(location.search),id=p.get("bewerten");
+  if(id){wgLink={id:id.slice(0,40),t:(p.get("titel")||"").slice(0,120),n:+String(p.get("punkte")||"").replace(",",".")};
+    for(const k of["bewerten","titel","punkte"])p.delete(k);const q=p.toString();history.replaceState(null,"",location.pathname+(q?"?"+q:"")+location.hash)}}catch(e){}
+function wgFind(id,t){if(M[id]&&M[id].sec==="film")return id;
+  const n=s=>String(s||"").toLowerCase().replace(/&/g,"and").replace(/[^a-z0-9äöüß]/g,""),k=n(t);if(!k)return null;
+  for(const x in M){const m=M[x];if(m.sec==="film"&&(n(m.orig)===k||n(m.name)===k))return x}return null}
+const wgReady=()=>!!me&&(!!cCode||cSkip||!cloudOn());
+function wgLinkApply(){
+  if(!wgLink||!wgReady())return;const L=wgLink;wgLink=null;
+  const id=wgFind(L.id,L.t);
+  if(!id){wgSay(`„${esc(L.t||L.id)}“ gibt es noch nicht im Katalog. Die Bewertung bleibt im Widget.`);return}
+  if(!(L.n>=RMIN&&L.n<=RMAX)){wgSay("Die Punktzahl aus dem Widget ist ungültig.");return}
+  const n=rclamp(L.n);
+  if(topTab!=="film"){topTab="film";S=ST.film;vi=0}tab="wl";view=me;fixView();
+  const c=C(),s=S.w[id]||(S.w[id]={}),li=c.list.indexOf(id),x0=xpNow();
+  snap(`Bewertung von „${M[id].name}“ aus dem Widget`);
+  (s.r||(s.r={}))[I()]=n;stampR(s,I());c.seen[id]=true;
+  if(li>-1){c.list[li]="@";freshIdx=li}c.rej=c.rej.filter(x=>x!==id);
+  if(!c.done.some(x=>x.id===id))c.done.push({id,t:Date.now()});
+  popId=id;save();render();wgSay(`„${esc(M[id].name)}“ mit ${fmtR(n)}/10 bewertet${xpTag(x0)}`);if(n>=RMAX)confetti();cloudKick()}
+// Noch niemand gewählt oder Cloud noch nicht angemeldet: warten, bis das passiert ist, dann eintragen.
+function wgLinkLater(){if(!wgLink)return;if(wgReady()){wgLinkApply();return}
+  toast("Wähle kurz aus, wer du bist, und melde dich mit eurem Haushalts-Code an. Danach wird die Bewertung aus dem Widget eingetragen.");
+  const oa=act;act=function(d){const r=oa.apply(this,arguments);if(wgLink&&d&&d.who)setTimeout(wgLinkApply,0);return r};
+  const ol=cloudLogin;cloudLogin=async function(){const r=await ol.apply(this,arguments);if(wgLink)setTimeout(wgLinkApply,0);return r}}
+// WIDGET-END
+cloudPull().finally(wgLinkLater);
 // Offline-Start als Home-Bildschirm-App (nur wenn die Seite über https läuft, z. B. bei GitHub Pages).
 if("serviceWorker" in navigator&&window.isSecureContext&&location.protocol!=="file:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 // Als App gestartet: Abgleich auch beim Zurückkehren in die App (iOS meldet das als pageshow).
