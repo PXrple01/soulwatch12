@@ -576,7 +576,7 @@ Johann hat ein iPhone-Widget „Marvel-Marathon“ (Claude-Widget, kein Teil die
 - Tests: `tests/16-widget-link.test.js` (ID, Titel-Suche, Kommazahl, unbekannter Film, HTML im Titel, ungültige Punkte, erst nach Personenwahl). `13-rundgang` stürzt in der Claude-Arbeitsumgebung mit „Target crashed“ ab – auch ohne diese Änderung, also eine Grenze der Umgebung.
 - sw.js: Cache `jj-watchlist-v47`.
 
-### Neu: WatchGoat – zweite Seite im AniLog-Stil (19.12.2026, noch nicht auf `main`)
+### Neu: WatchGoat – zweite Seite im AniLog-Stil (19.12.2026)
 Eigene Seite `watchgoat.html` neben der Watchlist. Sie **liest** Soul Watch nur (Katalog, Fortschritt, Cloud) und schreibt nichts zurück: kein localStorage-Schlüssel von Soul Watch, kein `wl_put`. Sicherung des Stands davor: Branch `sicherung-vor-anilog`.
 - **Zehn Bänder** im Regal: Fullmetal Alchemist Brotherhood, Monster, Psycho-Pass, Cyberpunk Edgerunners, Berserk, Ping Pong, Breaking Bad, Dark, Stranger Things, Der Herr der Ringe (Teile 1–3). Titel, Beschreibung und Stand kommen aus Soul Watch, Folgentitel aus AniList/TVmaze/TMDB (`watchgoat/folgen.js`, gebaut mit `node werkzeug/watchgoat-folgen.js`).
 - **Drei Ausgaben je Titel (A/B/C)**, frei mischbar: Hülle + Banner + WebGL-Modell. Adresse `#band/KOMBI`, z. B. `#fmab/ABB`. Knöpfe: Set A, Set B, Set C, ★ Regiewahl (Empfehlung je Titel in `serien.js` → `regie`). Die gewählte Kombination merkt sich die Seite pro Band nur für die Sitzung.
@@ -584,5 +584,7 @@ Eigene Seite `watchgoat.html` neben der Watchlist. Sie **liest** Soul Watch nur 
 - **30 Modelle** in `watchgoat/modelle/<id>-<a|b|c>.js`, werden erst bei Bedarf geladen. Engine `watchgoat/gl.js` (WebGL2, `AL.model`, `AL.mount`; Drehkörper haben jetzt die Option `smooth` für weiche Rundungen). Ritual wie im Skill: Hover/Fokus enthüllt die nächste Folge, Klick springt in die Folgenliste, am Handy erst antippen (enthüllen), dann noch einmal (springen), Escape schließt, Pfeil rechts/links hält offen/schließt, reduzierte Bewegung zeigt sofort den Endzustand, ohne WebGL eine Textvorschau. Springen markiert **nie** etwas als gesehen.
 - **Stand:** Personen-Umschalter Josefine/Johann/Zusammen (Start = `wl-user`). Anime/Serie: `prog` + `ep` wie in Soul Watch, Film-Reihe: erster nicht gesehener Teil. Mit `wl-code` wird zusätzlich die Cloud über `wl_get` gelesen (Hinweis „aus eurer Soul-Watch-Cloud“). **iPhone:** Die Home-Bildschirm-App und Safari haben getrennten Speicher; in Safari erscheint der Stand nur über die Cloud, also einmal mit dem Haushalts-Code anmelden.
 - Dateien: `watchgoat.html`, `watchgoat/` (`shell.css`, `watchgoat.css`, `seite.js`, `serien.js`, `folgen.js`, `gl.js`, `modelle/`, `huellen/`, `schrift/` mit Manrope/Barlow unter OFL), `werkzeug/watchgoat-folgen.js`.
+- Live: https://pxrple01.github.io/soulwatch12/watchgoat.html (Vorschau-Artifact „WatchGoat · Vorschau“ mit lokalen Bildkopien).
 - Tests: `tests/17-watchgoat.test.js` (34 Prüfungen, ~35 s).
+- sw.js: Cache `jj-watchlist-v48`.
 
