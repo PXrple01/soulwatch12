@@ -1,6 +1,6 @@
 # Übergabe für eine neue Session – Josefines ♥ Johanns Watchlist
 
-Stand: 17.12.2026 (alles live auf `main`, zuletzt Videothek v1, v2 und v3). Ausführliche Feature-Doku: `uebergabe.md` (immer zuerst lesen, dort steht jedes Update mit Details).
+Stand: 19.12.2026 (live auf `main` bis Bewerten per Widget-Link; neu und **noch nicht auf `main`**: zweite Seite WatchGoat auf Branch `claude/epic-pasteur-wmnkni`). Ausführliche Feature-Doku: `uebergabe.md` (immer zuerst lesen, dort steht jedes Update mit Details).
 
 ## 1. Was das Projekt ist
 - Private PWA-Watchlist für zwei Personen (Josefine = `jos`, Johann = `joh`, gemeinsam = `both`), Sprache Deutsch.
@@ -9,10 +9,10 @@ Stand: 17.12.2026 (alles live auf `main`, zuletzt Videothek v1, v2 und v3). Ausf
 
 ## 2. Repo, Branches, Hosting
 - Repo: `PXrple01/soulwatch12` (öffentlich – muss für kostenloses GitHub Pages öffentlich bleiben).
-- Arbeits-Branch dieser Session: `claude/relaxed-thompson-jsh0v5` (vorher `claude/gallant-pasteur-7en1qv`). Auf `main` kommt eine Änderung erst, wenn der Nutzer sie freigegeben hat (bei größeren Umbauten zuerst eine Vorschau-Seite als Artifact zeigen); dann `git push origin <branch>:main`.
+- Arbeits-Branch dieser Session: `claude/epic-pasteur-wmnkni` (vorher `claude/relaxed-thompson-jsh0v5`). Auf `main` kommt eine Änderung erst, wenn der Nutzer sie freigegeben hat (bei größeren Umbauten zuerst eine Vorschau-Seite als Artifact zeigen); dann `git push origin <branch>:main`.
 - **Live: GitHub Pages** https://pxrple01.github.io/soulwatch12/ – jeder Push auf `main` ist nach 1–2 Min. online (Prüfen: `curl` auf die Seite, z. B. nach einem neuen String oder `jj-watchlist-vNN` in `sw.js`).
 - Netlify (soulwatch.netlify.app) ist **tot** (kostenloses Kontingent aufgebraucht, „Usage exceeded“). Der Nutzer sollte dort Builds stoppen/Seite löschen – das kann Claude nicht.
-- Dateien im Repo: `index.html`, `watchlist.html`, `sw.js` (Cache **`jj-watchlist-v47`**; bei Releases hochzählen), `katalog.js`, `manifest.webmanifest`, `icon-180/192/512.png`, `.nojekyll`, `uebergabe.md`, `supabase-setup.sql`, `SESSION-UEBERGABE.md`, `tests/` (Browser-Tests) und `.github/workflows/tests.yml` (GitHub-Prüfung bei jedem Push), `vendor/three-vt.js` (gekürztes three.js für die Videothek), `assets/*.glb` (Meshy-Modelle: VHS-Hülle, Kassette, Röhrenfernseher, Popcorn-Maschine).
+- Dateien im Repo: `index.html`, `watchlist.html`, `sw.js` (Cache **`jj-watchlist-v47`**; bei Releases hochzählen), `katalog.js`, `manifest.webmanifest`, `icon-180/192/512.png`, `.nojekyll`, `uebergabe.md`, `supabase-setup.sql`, `SESSION-UEBERGABE.md`, `tests/` (Browser-Tests) und `.github/workflows/tests.yml` (GitHub-Prüfung bei jedem Push), `vendor/three-vt.js` (gekürztes three.js für die Videothek), `assets/*.glb` (Meshy-Modelle: VHS-Hülle, Kassette, Röhrenfernseher, Popcorn-Maschine). Dazu die zweite Seite `watchgoat.html` mit Ordner `watchgoat/` und `werkzeug/watchgoat-folgen.js` (siehe `uebergabe.md`, Abschnitt WatchGoat).
 - Commit-Nachrichten auf Deutsch, enden mit den Attribution-Zeilen aus dem System-Hinweis. Keine Modellnamen in Commits/Code.
 
 ## 3. Cloud (Supabase) – Sicherheit!
@@ -54,7 +54,7 @@ In `index.html` gibt es eingespielte Blöcke, die aus Quelldateien gebaut werden
 - Wikipedia-API (`api.php`) war stark gedrosselt (429) → `Spezial:Exportieren` (POST, viele Seiten pro Anfrage) nutzen. AniList braucht eigenen User-Agent („watchlist-builder/1.0“), Wikimedia-UA ohne persönliche Kontaktdaten.
 
 ## 6. Testen
-- **Testsammlung im Repo:** `cd tests && node run.js` (startet einen eigenen Server, 16 Dateien, ~11 Min.; einzelne: `node run.js 03 14`). Läuft bei jedem Push auch auf GitHub („Actions“). Nach jeder Änderung laufen lassen und neue Funktionen mit einer eigenen `NN-name.test.js` abdecken (Muster in `tests/README.md`).
+- **Testsammlung im Repo:** `cd tests && node run.js` (startet einen eigenen Server, 17 Dateien, ~12 Min.; einzelne: `node run.js 03 14`). Läuft bei jedem Push auch auf GitHub („Actions“). Nach jeder Änderung laufen lassen und neue Funktionen mit einer eigenen `NN-name.test.js` abdecken (Muster in `tests/README.md`).
 - Lokaler Server von Hand: `python3 -m http.server 5178` im Repo-Ordner; Chromium + Playwright sind vorinstalliert (`require('playwright')`).
 - Die Geschenk-Kiste geht nach dem Laden von selbst auf → in Tests nach `goto`: `chShow=()=>{};if(chOn){chOn=false;chRender()}`. Für Tests `cState="ok"` setzen; Testdaten über localStorage (`wl-user`, `wl-code`="x", `wl-howto-hide`, `wl-th-intro`).
 - In der Tiefsee schweben Karten → in Playwright `#grid .card{animation:none}` injizieren.
@@ -64,6 +64,7 @@ In `index.html` gibt es eingespielte Blöcke, die aus Quelldateien gebaut werden
 ## 7. UX-Umbau: nächste Schritte (vom Nutzer so bestellt)
 - Phase 1 (fertig): Bewegungs-System, Startseite, Karten ohne Regler, Animationen.
 - Phase 2 (fertig): Filmabend als Programmheft (Zeit & Stimmung → Kandidaten → würfeln/swipen → „Heute läuft …“ mit Licht-aus je Design → Banner „Heute Abend“/„Wie war's?“), „Auf drei!“ (ein oder zwei Handys), „Zurück in die Watchlist“ im Info-Fenster (mit Tausch bei voller Liste), rollende Zahlen und Beschriftungen an vielen Stellen.
+- WatchGoat (19.12.2026, wartet auf Freigabe für `main`): zweite Seite im Stil des Skills AniLog Studio, zehn Titel aus Soul Watch mit je drei frei mischbaren Ausgaben (Hülle/Banner von TMDB, 30 eigene WebGL-Modelle). Liest Soul Watch nur. Sicherung davor: Branch `sicherung-vor-anilog`. Details in `uebergabe.md`.
 - Videothek (live seit 14.12.2026): 3D-Regalwand (nicht begehbar) mit VHS-Hüllen, Gänge nach Genre wie im Vorbild „Midnight Video“, eigene Hüllen-Gestaltung mit Leihkarte, Meshy-Hülle in der Hand. Vorschau-Artifact „Watchlist – Vorschau Videothek“.
 - Videothek v2 (live seit 14.12.2026): Ideen 4, 5, 6, 7, 8, 10, 11, 12 – Kassette herausnehmen und einlegen, Licht & Ton, Suche mit Kameraflug, Lichtkegel-Filter, Gang-Übersicht, Tastatur/Screenreader, begehbare Videothek („Betreten“), Theke mit Röhrenfernseher, Popcorn-Maschine und Aufsteller „Film des Monats“. Details in `uebergabe.md`. Meshy-Konto ist angemeldet, ~321 Credits übrig. Gleiches Vorschau-Artifact „Watchlist – Vorschau Videothek“ (neue Version).
 - Videothek v3 (live seit 14.12.2026): Ideen 1, 2, 3, 5, 7, 9, 10, 11 – echte Schatten, Kontaktschatten, eingebackene Ambient Occlusion, Leuchten (Bloom), Tag/Nacht nach Uhrzeit, VHS-Filter mit Camcorder-Datum, Ventilatoren/Popcorn/Fernsehlicht, abgegriffene Hüllen mit Preisaufklebern; Ansicht-Menü (Licht, Grafik Hoch/Mittel/Sparsam, VHS). Details in `uebergabe.md`. Gleiches Vorschau-Artifact (neue Version).

@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="840" viewBox="0 0 480 840">
+<defs>
+ <linearGradient id="bg" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#0b111c"/><stop offset=".5" stop-color="#18263d"/><stop offset="1" stop-color="#0e1522"/></linearGradient>
+ <radialGradient id="lamp" cx=".7" cy=".38" r=".55"><stop stop-color="#e9b14c" stop-opacity=".75"/><stop offset="1" stop-color="#e9b14c" stop-opacity="0"/></radialGradient>
+ <pattern id="dot" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(20)"><circle cx="3" cy="3" r="1.6" fill="#05080f"/></pattern>
+ <pattern id="rain" patternUnits="userSpaceOnUse" width="40" height="60" patternTransform="rotate(14)"><path d="M10 0V22M30 30V50" stroke="#9fb3d1" stroke-width="1.6" opacity=".45"/></pattern>
+</defs>
+<rect width="480" height="840" fill="url(#bg)"/>
+<rect width="480" height="840" fill="url(#lamp)"/>
+<rect y="300" width="480" height="540" fill="url(#rain)"/>
+<g transform="translate(240 640) rotate(-8)">
+ <path d="M-230 -150L0 -120L230 -150L236 140L0 170L-236 140Z" fill="#05080f"/>
+ <path d="M-220 -140L-6 -112V160L-222 130Z" fill="#f4ecdc" stroke="#05080f" stroke-width="5"/>
+ <path d="M220 -140L6 -112V160L222 130Z" fill="#e7dcc4" stroke="#05080f" stroke-width="5"/>
+ <path d="M-160 110C-176 30-150-40-108-62L-124-112L-86-74C-74-78-62-78-50-74L-14-112L-28-62C14-40 34 30 18 110C-30 128-110 128-160 110Z" fill="#1b1a1f"/>
+ <circle cx="-96" cy="-6" r="9" fill="#f4ecdc"/><circle cx="-52" cy="-6" r="9" fill="#f4ecdc"/>
+ <g stroke="#8e1f1a" stroke-width="4" opacity=".8"><path d="M40 -60H190M40 -30H170M40 0H185M40 30H150"/></g>
+ <path d="M6 -112V160" stroke="#0b111c" stroke-width="3"/>
+ <path d="M120 60a40 40 0 1 1 1 0" fill="#8e1f1a" opacity=".85"/>
+</g>
+<path d="M0 470L480 560V600L0 520Z" fill="url(#dot)" opacity=".6"/>
+<g transform="translate(250 560) rotate(-38)">
+ <path d="M-250 0L-30 -14L-30 14Z" fill="#05080f" transform="translate(6 6)"/>
+ <path d="M-60 -16H190Q210 -16 214 0Q210 16 190 16H-60Z" fill="#1e2a3d" stroke="#05080f" stroke-width="6"/>
+ <path d="M-50 -8H180" stroke="#4b5d7a" stroke-width="5"/>
+ <path d="M-60 -16L-250 -2L-260 4L-60 16Z" fill="#dfe6f2" stroke="#05080f" stroke-width="6" stroke-linejoin="round"/>
+ <path d="M-62 -14L-246 0" stroke="#ffffff" stroke-width="4"/>
+ <path d="M-250 -2L-60 4" stroke="#8a97ad" stroke-width="3"/>
+</g>
+<path d="M300 300V180Q300 160 320 160H390" fill="none" stroke="#05080f" stroke-width="12"/>
+<path d="M372 150H408L400 172H380Z" fill="#e9b14c" stroke="#05080f" stroke-width="5"/>
+<path d="M0 770L480 735V840H0Z" fill="#05080f"/>
+<path d="M200 520c4 10 0 18-6 18s-10-8-6-18l6-12z" fill="#b3261e"/>
+</svg>

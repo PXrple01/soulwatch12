@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="840" viewBox="0 0 480 840">
+<defs>
+ <linearGradient id="bg" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#140e07"/><stop offset=".5" stop-color="#3a1a0a"/><stop offset=".78" stop-color="#a8380f"/><stop offset="1" stop-color="#140e07"/></linearGradient>
+ <linearGradient id="gold" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#fff3b0"/><stop offset=".35" stop-color="#e0a63a"/><stop offset=".6" stop-color="#8a5a14"/><stop offset=".8" stop-color="#f2c45a"/><stop offset="1" stop-color="#6b4210"/></linearGradient>
+ <pattern id="dot" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(30)"><circle cx="3" cy="3" r="2" fill="#0d0904"/></pattern>
+</defs>
+<rect width="480" height="840" fill="url(#bg)"/>
+<path d="M60 840L210 520L250 500L290 530L440 840Z" fill="#1d1205"/>
+<path d="M210 520L250 500L290 530L270 560L250 540L232 566Z" fill="#ff7b1c"/>
+<path d="M250 500Q240 420 270 360Q250 300 300 250" fill="none" stroke="#6b5a4a" stroke-width="24" opacity=".5" stroke-linecap="round"/>
+<path d="M60 840L210 520L250 500L290 530L440 840Z" fill="url(#dot)" opacity=".4"/>
+<g transform="translate(240 600) rotate(-22)">
+ <ellipse rx="196" ry="92" fill="#0d0904" transform="translate(8 10)"/>
+ <ellipse rx="196" ry="92" fill="url(#gold)" stroke="#0d0904" stroke-width="7"/>
+ <ellipse rx="146" ry="56" fill="#140e07" stroke="#0d0904" stroke-width="6"/>
+ <ellipse rx="146" ry="56" fill="#ff7b1c" opacity=".25"/>
+ <path d="M-170 -30Q-100 -84 20 -86" fill="none" stroke="#fff8d8" stroke-width="10" stroke-linecap="round"/>
+ <g fill="none" stroke="#ff7b1c" stroke-width="4" stroke-linecap="round" opacity=".95">
+  <path d="M-150 40q8-14 16 0M-126 52q6-16 14-2M-100 62q8-14 14 0M-72 70q6-16 14-2M-44 74q8-14 14 0M-16 76q6-16 14-2M12 76q8-14 14 0M40 72q6-16 14-2M68 66q8-14 14 0M96 58q6-16 14-2M124 46q8-14 14 0"/>
+ </g>
+</g>
+<g fill="#ffb347"><circle cx="120" cy="420" r="4"/><circle cx="380" cy="380" r="3"/><circle cx="330" cy="460" r="5"/><circle cx="90" cy="520" r="3"/><circle cx="410" cy="520" r="4"/><circle cx="200" cy="350" r="3"/></g>
+<path d="M0 780L480 755V840H0Z" fill="#0d0904"/>
+</svg>

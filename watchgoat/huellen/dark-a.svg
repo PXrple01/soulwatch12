@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="840" viewBox="0 0 480 840">
+<defs>
+ <linearGradient id="bg" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#0b1311"/><stop offset=".55" stop-color="#2f4c40"/><stop offset=".78" stop-color="#7d8f82"/><stop offset="1" stop-color="#0b1311"/></linearGradient>
+ <pattern id="rain" patternUnits="userSpaceOnUse" width="30" height="50" patternTransform="rotate(10)"><path d="M8 0V18M24 26V44" stroke="#d9e6e0" stroke-width="1.4" opacity=".4"/></pattern>
+ <pattern id="dot" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(30)"><circle cx="3" cy="3" r="1.7" fill="#050807"/></pattern>
+</defs>
+<rect width="480" height="840" fill="url(#bg)"/>
+<path d="M300 460Q310 380 300 330H380Q368 380 382 460Z" fill="#a8b5ab" stroke="#050807" stroke-width="5"/>
+<path d="M310 330Q284 290 320 262Q300 236 338 222Q378 206 372 250Q404 262 380 290Q388 310 370 330Z" fill="#c9d3cc" opacity=".7"/>
+<g fill="#0b1311">
+ <path d="M30 840V420L60 330L90 420V840Z"/><path d="M110 840V470L150 360L185 470V840Z"/><path d="M400 840V440L430 350L460 440V840Z"/><path d="M-10 840V380L20 300L40 380V840Z"/><path d="M440 840V400L480 320V840Z"/>
+</g>
+<g transform="translate(240 520)" fill="none" stroke-linecap="round">
+ <path id="tq" d="M0 -120C60 -40 60 40 0 70C-60 40 -60 -40 0 -120ZM104 60C14 72 -40 30 -60 -34M-104 60C-14 72 40 30 60 -34" stroke="#050807" stroke-width="30"/>
+ <circle r="84" stroke="#050807" stroke-width="22"/>
+ <path d="M0 -120C60 -40 60 40 0 70C-60 40 -60 -40 0 -120Z" stroke="#eeeee6" stroke-width="14"/>
+ <path d="M104 60C30 78 -50 40 -60 -34C-20 -40 40 -20 104 60Z" stroke="#eeeee6" stroke-width="14"/>
+ <path d="M-104 60C-30 78 50 40 60 -34C20 -40 -40 -20 -104 60Z" stroke="#eeeee6" stroke-width="14"/>
+ <circle r="84" stroke="#eeeee6" stroke-width="9"/>
+</g>
+<path d="M150 840V700Q240 600 330 700V840Z" fill="#050807"/>
+<path d="M180 840V716Q240 650 300 716V840Z" fill="#f3c533" opacity=".85"/>
+<path d="M200 840V730Q240 690 280 730V840Z" fill="#050807"/>
+<path d="M0 640L480 600V660L0 700Z" fill="url(#dot)" opacity=".5"/>
+<rect y="300" width="480" height="540" fill="url(#rain)"/>
+<path d="M0 785L480 765V840H0Z" fill="#050807"/>
+</svg>

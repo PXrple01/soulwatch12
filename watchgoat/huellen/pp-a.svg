@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="840" viewBox="0 0 480 840">
+<defs>
+ <linearGradient id="bg" x1="0" x2=".2" y1="0" y2="1"><stop stop-color="#051319"/><stop offset=".55" stop-color="#0a3440"/><stop offset=".8" stop-color="#0b8fa3"/><stop offset="1" stop-color="#051319"/></linearGradient>
+ <pattern id="hex" patternUnits="userSpaceOnUse" width="28" height="48"><path d="M14 0L28 8V24L14 32L0 24V8ZM14 32V48" fill="none" stroke="#3fe9ff" stroke-width="1" opacity=".25"/></pattern>
+ <pattern id="dot" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(30)"><circle cx="3" cy="3" r="1.7" fill="#020a0e"/></pattern>
+</defs>
+<rect width="480" height="840" fill="url(#bg)"/>
+<rect y="320" width="480" height="520" fill="url(#hex)"/>
+<g fill="#03161d"><path d="M0 840V610H40V560H70V640H110V520H150V600H190V470H210V420H226V470H246V590H290V540H330V620H370V500H410V580H450V540H480V840Z"/></g>
+<g fill="#7af3ff" opacity=".6"><rect x="118" y="540" width="6" height="8"/><rect x="134" y="560" width="6" height="8"/><rect x="380" y="520" width="6" height="8"/><rect x="214" y="440" width="4" height="6"/><rect x="300" y="560" width="6" height="8"/></g>
+<g transform="translate(240 560)" fill="none" stroke="#ff4f7a"><circle r="150" stroke-width="6" stroke-dasharray="60 18"/><circle r="110" stroke-width="2"/><path d="M-180 0H-120M120 0H180M0 -180V-120M0 120V180" stroke-width="5"/></g>
+<g transform="translate(250 590) rotate(-24) scale(1.55)">
+ <path d="M-130 30L-118 -26L-60 -40L40 -40L110 -26L126 -6L120 16L60 30Z" fill="#020a0e" transform="translate(5 6)"/>
+ <path d="M-120 20L-118 -26L-62 -38L-10 -36V22Z" fill="#1f2b37" stroke="#020a0e" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M-10 -36L64 -40L110 -26L124 -6L118 14L-10 22Z" fill="#26384a" stroke="#020a0e" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M-112 22H96L90 36H-40L-46 92H-80L-76 36H-112Z" fill="#141c25" stroke="#020a0e" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M-108 -14L-20 -22M0 -24L92 -22L112 -8M0 2L100 4M-70 46L-64 80" stroke="#3fe9ff" stroke-width="4" stroke-linecap="round"/>
+ <path d="M-118 -26L-62 -38L-10 -36" fill="none" stroke="#bff8ff" stroke-width="2"/>
+ <circle cx="-32" cy="46" r="12" fill="none" stroke="#141c25" stroke-width="5"/>
+</g>
+<path d="M0 470L480 380V430L0 520Z" fill="url(#dot)" opacity=".5"/>
+<path d="M0 770L480 740V840H0Z" fill="#020a0e"/>
+<g stroke="#bff8ff" stroke-width="1.4" opacity=".4"><path d="M40 340L30 380M90 360L80 400M160 330L150 370M420 350L410 390M360 380L350 420M300 340L290 380"/></g>
+</svg>

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="840" viewBox="0 0 480 840">
+<defs>
+ <linearGradient id="bg" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#10201a"/><stop offset=".35" stop-color="#1f5a4a"/><stop offset=".62" stop-color="#f4b52b"/><stop offset=".8" stop-color="#e07a22"/><stop offset="1" stop-color="#10201a"/></linearGradient>
+ <pattern id="dot" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(30)"><circle cx="3" cy="3" r="2" fill="#7a3d12"/></pattern>
+</defs>
+<rect width="480" height="840" fill="url(#bg)"/>
+<circle cx="300" cy="540" r="120" fill="#fff3d0"/>
+<path d="M0 600H90V560H150V600H330L360 570H430V600H480V700H0Z" fill="#8a4a1e"/>
+<path d="M0 620H480V840H0Z" fill="#d98a3a"/>
+<path d="M0 620H480V680H0Z" fill="url(#dot)" opacity=".4"/>
+<path d="M200 620L-40 840H140L260 620Z" fill="#5a3a22"/>
+<path d="M226 620L100 840" stroke="#f4b52b" stroke-width="5" stroke-dasharray="20 18"/>
+<g transform="translate(300 660) rotate(-6)">
+ <path d="M-120 -70H70L100 -40L112 0V30H-120Z" fill="#10201a" transform="translate(6 6)"/>
+ <path d="M-120 -80H60V-60H76L104 -30L112 0V30H-120Z" fill="#efe6cf" stroke="#10201a" stroke-width="6" stroke-linejoin="round"/>
+ <path d="M-120 6H112" stroke="#8a5a2b" stroke-width="8"/><path d="M-120 16H112" stroke="#c98a3c" stroke-width="5"/>
+ <rect x="-100" y="-58" width="50" height="34" fill="#2d3a44"/><rect x="-36" y="-58" width="30" height="34" fill="#2d3a44"/>
+ <path d="M76 -56L100 -28H76Z" fill="#2d3a44"/>
+ <rect x="10" y="-62" width="28" height="80" fill="#e4d8bb" stroke="#10201a" stroke-width="4"/>
+ <circle cx="-80" cy="32" r="20" fill="#1b1917" stroke="#10201a" stroke-width="4"/><circle cx="70" cy="32" r="20" fill="#1b1917" stroke="#10201a" stroke-width="4"/>
+ <rect x="-80" y="-96" width="10" height="18" fill="#8d8f96"/>
+ <circle cx="-70" cy="-120" r="14" fill="#fff" opacity=".8"/><circle cx="-54" cy="-146" r="18" fill="#fff" opacity=".6"/>
+</g>
+<g transform="translate(40 380) rotate(-8)" font-family="Barlow,'Barlow Condensed',Impact,sans-serif" font-weight="800">
+ <rect width="150" height="150" fill="#2e7a3a" stroke="#fff3d0" stroke-width="6"/>
+ <text x="14" y="36" font-size="28" fill="#fff3d0">35</text><text x="75" y="122" font-size="100" fill="#fff3d0" text-anchor="middle">Br</text>
+</g>
+<g transform="translate(252 330) rotate(6)" font-family="Barlow,'Barlow Condensed',Impact,sans-serif" font-weight="800">
+ <rect width="120" height="120" fill="#2e7a3a" stroke="#fff3d0" stroke-width="6" opacity=".85"/>
+ <text x="12" y="30" font-size="22" fill="#fff3d0">56</text><text x="60" y="98" font-size="78" fill="#fff3d0" text-anchor="middle">Ba</text>
+</g>
+<path d="M0 780L480 760V840H0Z" fill="#10201a"/>
+</svg>

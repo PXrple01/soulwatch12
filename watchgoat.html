@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eeeae0">
+  <title>WatchGoat · Videothek zu Soul Watch</title>
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="stylesheet" href="watchgoat/shell.css">
+  <link rel="stylesheet" href="watchgoat/watchgoat.css">
+  <script defer src="watchgoat/gl.js"></script>
+  <script defer src="watchgoat/folgen.js"></script>
+  <script defer src="watchgoat/serien.js"></script>
+  <script defer src="watchgoat/seite.js"></script>
+</head>
+<body class="front">
+<main>
+  <div class="mast">
+    <span class="brand">WatchGoat</span>
+    <div class="files">Videothek <i>/</i> Band <span id="band">01</span> <i>/</i> <b id="crumb"></b></div>
+    <div class="code" aria-live="polite">A + B + C</div>
+    <a class="soul" href="index.html">Soul Watch <span aria-hidden="true">↗</span></a>
+  </div>
+  <nav class="shelf" aria-label="Regal mit zehn Kassetten">
+    <div class="rack" id="rack"><p class="schild"><b>WatchGoat</b><span>Zehn Bänder aus Soul Watch</span><span>je drei Ausgaben</span></p></div>
+  </nav>
+  <div class="headline">
+    <div><small id="meta"></small>
+    <h1 id="title"></h1></div>
+    <div class="sets" role="group" aria-label="Ganze Ausgabe wählen">
+      <button data-set="AAA">A</button>
+      <button data-set="BBB">B</button>
+      <button data-set="CCC">C</button>
+      <button data-set="regie"><span aria-hidden="true">★</span> Regiewahl</button>
+    </div>
+  </div>
+  <div class="standrow">
+    <p class="stand" id="stand" aria-live="polite"></p>
+    <div class="who" id="who" role="group" aria-label="Soul-Watch-Stand von" hidden>
+      <button data-who="jos">Josefine</button>
+      <button data-who="joh">Johann</button>
+      <button data-who="both">Zusammen</button>
+    </div>
+  </div>
+  <div class="spread">
+    <section class="video">
+      <div class="choices" data-choose="0"><h2><i>01</i> VHS-Hülle</h2></div>
+      <div class="slot al" data-art="A">
+        <button class="poster al" aria-label="Kassette umdrehen" aria-pressed="false">
+          <span class="model" aria-hidden="true"><span class="box">
+            <span class="jacket">
+              <span class="face print">
+                <span class="press"><span><b>A<span>///</span></b> WATCHGOAT VIDEO</span><b class="vol">VOL. 01</b></span>
+                <span class="coverType"><strong class="coverTitle"></strong></span>
+                <span class="kana" lang="ja"></span>
+                <span class="pressFoot"><b>VHS</b><span>HI-FI<br>STEREO</span><em class="land">JAPAN</em><i class="year"></i></span>
+              </span>
+              <span class="reverse print">
+                <span class="press"><span><b>A<span>///</span></b> WATCHGOAT VIDEO</span><b class="vol">VOL. 01</b></span>
+                <span class="verso">
+                  <small class="versoMeta"></small><strong class="versoTitle"></strong>
+                  <span class="strip"></span>
+                  <small>Als Nächstes</small>
+                  <b class="versoEp"></b>
+                  <span class="backTitle"></span>
+                  <span class="backStats"></span>
+                  <span class="barcode"></span>
+                </span>
+              </span>
+              <span class="spine left print"><span><b>VHS</b><strong class="spineTitle"></strong><i class="code"></i></span></span>
+              <span class="spine right print"><span><b>VHS</b><strong class="spineTitle"></strong><i class="code"></i></span></span>
+              <span class="base"></span>
+            </span>
+            <span class="tapeBody">
+              <span class="tapeFace"><span class="window"><span class="reel" style="--radius:.9"><i></i></span></span>
+                <span class="tapeLabel"><small class="tapeTop"></small><b class="tapeTitle"></b><em class="tapeEp"></em></span>
+                <span class="window"><span class="reel" style="--radius:.4"><i></i></span></span>
+              </span>
+              <span class="tapeBase"></span><span class="tapeEdge"></span><span class="tapeLeft"></span><span class="tapeRight"></span>
+              <span class="tapeRear"><i></i><i></i><b>VHS</b></span>
+            </span>
+          </span></span>
+        </button>
+      </div>
+      <button class="flip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5C9 4.5 22 5 22 12c0 3-3 5.5-9 5.5M7 17.4C4 16.8 2 14.5 2 12M6 2 4.5 7.5 10 9"/></svg><span>Rückseite ansehen</span></button>
+    </section>
+    <section class="cinema">
+      <div class="choices" data-choose="1"><h2><i>02</i> Banner</h2></div>
+      <div class="panorama" data-place="A" data-object="A">
+        <img id="scene" src="data:," alt="">
+        <div class="signature" id="signature"></div>
+        <button id="object" aria-expanded="false" aria-describedby="hint">
+          <span id="flat" hidden></span>
+        </button>
+        <a id="zoom" href="#" target="_blank" rel="noopener" aria-label="Kulisse in voller Größe öffnen" title="Kulisse in voller Größe">
+          <svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>
+        </a>
+      </div>
+      <div class="choices" data-choose="2"><h2><i>03</i> WebGL</h2></div>
+      <div class="story">
+        <div><h3 id="name"></h3><p id="action"></p></div>
+        <button id="peek" aria-pressed="false"></button>
+      </div>
+      <div class="guide">
+        <span id="hint"></span>
+        <label><span id="numlabel">Folge</span>
+          <select id="number"></select>
+        </label>
+      </div>
+    </section>
+  </div>
+  <section id="result" hidden aria-label="Alle Folgen">
+    <div class="resultTop"><small id="listhead"></small><button id="back">Zurück zum Modell ↑</button></div>
+    <div id="rows"></div>
+  </section>
+  <div class="notes"><b>01　/　02　/　03</b><span><span id="about"></span> Hülle, Banner und Modell lassen sich frei kombinieren.</span>
+    <button id="list">Alle Folgen ↓</button>
+  </div>
+  <p class="fine">Titel, Beschreibung und Fortschritt aus Soul Watch · Folgentitel, Poster und Szenenbilder: TMDB (dieses Projekt nutzt die TMDB-API, ist aber nicht von TMDB unterstützt oder zertifiziert) · Modelle im AniLog-Stil selbst gebaut. WatchGoat liest euren Stand nur und ändert nichts.</p>
+</main>
+</body>
+</html>
