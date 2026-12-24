@@ -48,7 +48,7 @@
           const n = folge.length - 1, q = klemm(p) * n, i = Math.min(Math.floor(q), Math.max(0, n - 1)), v = n ? sanft(klemm(q - i)) : 1, A = folge[i], Z = folge[Math.min(i + 1, n)]
           for (const t of [o, u, a, b]) t.an = true
           o.bild = zeichen(Z); o.uv = [0, 0, 1, .5]; o.m = X(m, T(0, HH / 2, 0), S(W, HH, 1)); u.bild = zeichen(v >= 1 ? Z : A); u.uv = [0, .5, 1, .5]; u.m = X(m, T(0, -HH / 2, 0), S(W, HH, 1))
-          a.an = v < .5 && v > 0; a.bild = zeichen(A); a.uv = [0, 0, 1, .5]; a.m = X(m, T(0, 0, .006), RX(v * Math.PI), T(0, HH / 2, 0), S(W, HH, 1))
+          a.an = v < .5; a.bild = zeichen(A); a.uv = [0, 0, 1, .5]; a.m = X(m, T(0, 0, .006), RX(v * Math.PI), T(0, HH / 2, 0), S(W, HH, 1))
           b.an = v >= .5 && v < 1; b.bild = zeichen(Z); b.uv = [0, .5, 1, .5]; b.m = X(m, T(0, 0, .006), RX((v - 1) * Math.PI), T(0, -HH / 2, 0), S(W, HH, 1))
         }
       }

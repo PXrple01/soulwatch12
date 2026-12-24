@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Abendkurs auf Kassette</title>
+  <meta name="claude:search" content="Lernseite für Programmieranfänger im Stil alter Videokassetten. Fünf Kassetten mit je vier Abenden erklären Variablen, Bedingungen, Schleifen, Funktionen und Listen in JavaScript. Man rät, was ein kurzer Code tut, dann spielt ein Videorekorder jeden Schritt an einem 3D-Gegenstand vor.">
+  <meta name="description" content="Programmieren verstehen auf fünf Kassetten: erst raten, dann abspielen.">
+  <meta name="theme-color" content="#f7c325">
+  <link rel="icon" href="abendkurs/bilder/icon.png">
+  <link rel="preload" href="abendkurs/schrift/barlow-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="abendkurs/schrift/sometype-mono-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="abendkurs/stil.css">
+  <link rel="stylesheet" href="abendkurs/huelle.css">
+  <script defer src="abendkurs/sprache.js"></script>
+  <script defer src="abendkurs/kurs.js"></script>
+  <script defer src="abendkurs/ton.js"></script>
+  <script defer src="abendkurs/gl.js"></script>
+  <script defer src="abendkurs/modelle/schublade.js"></script>
+  <script defer src="abendkurs/modelle/weiche.js"></script>
+  <script defer src="abendkurs/modelle/karussell.js"></script>
+  <script defer src="abendkurs/modelle/waffeleisen.js"></script>
+  <script defer src="abendkurs/modelle/aufzug.js"></script>
+  <script defer src="abendkurs/rekorder.js"></script>
+</head>
+<body>
+<a class="sprung" href="#zettel">Zur Frage springen</a>
+<header class="kopf">
+  <h1 class="marke"><span class="balken" aria-hidden="true"><i></i><i></i><i></i></span>Abendkurs</h1>
+  <p class="satz">Programmieren verstehen auf fünf Kassetten: erst raten, dann abspielen.</p>
+  <p class="punkte" id="punkte"></p>
+</header>
+
+<main>
+  <div class="pult">
+    <section class="geraet" aria-label="Videorekorder">
+      <div class="schirm" id="schirm">
+        <div class="scheibe" id="scheibe">
+          <div class="bild" id="bild"></div>
+          <canvas id="buehne" aria-hidden="true"></canvas>
+          <div class="flach" id="flach" hidden></div>
+          <div class="stoerung" id="stoerung" aria-hidden="true"></div>
+        </div>
+        <p class="osd" id="osd" aria-hidden="true"></p>
+        <ol class="code" id="code" aria-label="Programm"></ol>
+        <p class="unter" id="unter" aria-live="polite"><span></span></p>
+        <div class="motte" id="motte" hidden aria-hidden="true">
+          <svg viewBox="0 0 72 56" width="72" height="56">
+            <g class="fluegel l"><path d="M35 24C28 8 12 1 3 5c-3 8 6 24 31 25z" fill="#e9d6b4"/><path d="M34 29C20 28 11 36 14 45c8 5 18-2 21-13z" fill="#cdb187"/><path d="M8 8c5 9 13 15 25 18" fill="none" stroke="#a3835a" stroke-width="2"/><circle cx="17" cy="15" r="3.6" fill="#6b4a34"/><circle cx="22" cy="38" r="2.6" fill="#6b4a34"/></g>
+            <g class="fluegel r"><path d="M37 24C44 8 60 1 69 5c3 8-6 24-31 25z" fill="#e9d6b4"/><path d="M38 29c14-1 23 7 20 16-8 5-18-2-21-13z" fill="#cdb187"/><path d="M64 8c-5 9-13 15-25 18" fill="none" stroke="#a3835a" stroke-width="2"/><circle cx="55" cy="15" r="3.6" fill="#6b4a34"/><circle cx="50" cy="38" r="2.6" fill="#6b4a34"/></g>
+            <path d="M33 14c-3-5-6-8-10-9M39 14c3-5 6-8 10-9" fill="none" stroke="#5a3d2c" stroke-width="1.8" stroke-linecap="round"/><ellipse cx="36" cy="28" rx="4.2" ry="14" fill="#7a573d"/><ellipse cx="36" cy="17" rx="4.6" ry="5" fill="#5a3d2c"/>
+          </svg>
+        </div>
+      </div>
+      <div class="laufwerk">
+        <div class="spur" id="spur">
+          <ol id="felder" aria-hidden="true"></ol>
+          <i class="kopfstrich" id="kopfstrich" aria-hidden="true"></i>
+          <input type="range" id="regler" min="0" max="10" step="any" value="0" aria-label="Stelle auf dem Band">
+        </div>
+        <div class="front">
+          <div class="fach" aria-hidden="true"><div class="klappe" id="klappe"><i class="spule a"></i><b id="fachtitel"></b><i class="spule b"></i></div></div>
+          <div class="tasten" role="group" aria-label="Rekorder">
+            <button id="spulen"><svg viewBox="0 0 24 24"><path d="M12 5v14L2 12zM22 5v14L12 12z"/></svg><span>Zurückspulen</span></button>
+            <button id="zurueck"><svg viewBox="0 0 24 24"><path d="M16 5v14L6 12zM18 5h2.6v14H18z"/></svg><span>Schritt zurück</span></button>
+            <button id="play" class="haupt"><svg viewBox="0 0 24 24"><path class="p1" d="M6 3.5v17L20.5 12z"/><path class="p2" d="M5.5 4h4.6v16H5.5zM13.9 4h4.6v16h-4.6z"/></svg><span id="playwort">Abspielen</span></button>
+            <button id="vor"><svg viewBox="0 0 24 24"><path d="M8 5v14l10-7zM3.4 5H6v14H3.4z"/></svg><span>Schritt vor</span></button>
+            <button id="rec" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/></svg><span>Überspielen</span></button>
+          </div>
+          <p class="anzeige" id="anzeige" aria-hidden="true"><b></b><span></span></p>
+          <button class="tonknopf" id="ton" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9z"/><path class="wellen" d="M16 8.5a5 5 0 0 1 0 7M18.6 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="stumm" d="m16 9.5 5 5m0-5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Ton</span></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="zettel" id="zettel" aria-labelledby="abendtitel">
+      <ol class="register" id="register" aria-label="Vier Abende auf diesem Band"></ol>
+      <div class="blatt" id="blatt">
+        <div class="lesen">
+          <div class="text" id="text"></div>
+          <div class="pulte" id="pulte"></div>
+        </div>
+        <div class="karten" id="karten" role="group" aria-label="Dein Tipp"></div>
+        <span class="stempel" id="stempel" aria-hidden="true">Stimmt</span>
+      </div>
+    </section>
+
+    <aside class="regal" aria-label="Kassetten">
+      <button class="huelle" id="huelle" aria-pressed="false">
+        <span class="lage" aria-hidden="true"><span class="dose" id="dose">
+          <span class="kassette">
+            <span class="kv"><span class="fenster"><i class="wickel a"></i><i class="wickel b"></i></span><span class="etikett"><b id="etikett"></b><span id="etikett2"></span></span></span>
+            <span class="kh"></span><span class="kl"></span><span class="kr"></span><span class="ko"></span>
+          </span>
+          <span class="karton">
+            <span class="seite vorn" id="vorn"><span class="sticker" id="sticker" hidden><b>Band</b><b>geschafft</b></span></span>
+            <span class="seite hinten" id="hinten"></span>
+            <span class="seite rl"><b>VHS</b><strong id="ruecken1"></strong><i id="ruecken2"></i></span>
+            <span class="seite rr"><b>VHS</b><strong id="ruecken3"></strong><i id="ruecken4"></i></span>
+            <span class="seite boden"></span>
+          </span>
+        </span></span>
+      </button>
+      <ol class="stapel" id="stapel"></ol>
+    </aside>
+  </div>
+
+  <section class="echt" aria-labelledby="echttitel">
+    <div class="echtinnen">
+      <div><h2 id="echttitel"></h2><p id="echttext"></p></div>
+      <figure><pre id="echtcode"></pre><figcaption id="echtdatei"></figcaption></figure>
+    </div>
+  </section>
+
+  <section class="heft" aria-labelledby="hefttitel">
+    <h2 id="hefttitel">Dein Heft</h2>
+    <p class="heftsatz">Nach jedem geschafften Abend steht hier ein Merksatz.</p>
+    <div class="seiten" id="seiten"></div>
+  </section>
+</main>
+
+<footer class="fuss">
+  <div>
+    <h2>Warum hier eine Motte fliegt</h2>
+    <p>Programmierer nennen einen Fehler im Code „Bug“, also Käfer. 1947 steckte an der Harvard-Universität in einem Rechner so groß wie ein Zimmer wirklich eine Motte. Das Team klebte sie ins Logbuch und schrieb dazu: „First actual case of bug being found“. Das Wort selbst war da schon älter.</p>
+  </div>
+  <div>
+    <h2>Dein Stand</h2>
+    <p>Dein Fortschritt liegt nur in diesem Browser. Es gibt kein Konto, und nichts wird verschickt.</p>
+    <button class="schlicht" id="vergessen">Fortschritt löschen</button>
+  </div>
+</footer>
+<noscript><p class="ohne">Diese Seite braucht JavaScript. Genau darum geht es hier ja auch.</p></noscript>
+</body>
+</html>

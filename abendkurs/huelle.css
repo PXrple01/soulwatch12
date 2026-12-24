@@ -1,0 +1,78 @@
+/* Abendkurs · Kassette in 3D und der Stapel. Farben je Band kommen aus den gedruckten Hüllen. */
+[data-band="0"]{--band:#17807c;--b2:#ffc64f;--bt:#08201f;--bh:#fff6dc}
+[data-band="1"]{--band:#2740a0;--b2:#ffd23c;--bt:#0a0e2b;--bh:#fffdf3}
+[data-band="2"]{--band:#6a2a8c;--b2:#ff9fb4;--bt:#1d082b;--bh:#fffaea}
+[data-band="3"]{--band:#bd2a28;--b2:#ffd257;--bt:#260d10;--bh:#fff3d9}
+[data-band="4"]{--band:#0f5f52;--b2:#a9ead0;--bt:#06201c;--bh:#fffbe6}
+
+.huelle{--w:226px;--tief:calc(var(--w)*.122);position:relative;display:block;width:var(--w);height:calc(var(--w)*1.75);margin:8px auto 0;perspective:calc(var(--w)*4.4);-webkit-tap-highlight-color:transparent}
+.huelle:focus-visible{outline-offset:12px}
+.huelle *{pointer-events:none}
+.huelle:before{content:"";position:absolute;inset:9% 2% -3% 4%;border-radius:4%;background:rgb(var(--schatten)/.62);filter:blur(calc(var(--w)*.055));transform:rotate(-3deg)}
+.lage,.dose,.kassette,.karton{position:absolute;inset:0;display:block;transform-style:preserve-3d}
+.lage{--x:7deg;--y:23deg;--z:-3deg;transform:rotateZ(var(--z)) rotateX(var(--x)) rotateY(var(--y));transition:transform .5s cubic-bezier(.2,.8,.25,1)}
+.dose{transition:transform .75s cubic-bezier(.3,.7,.2,1)}
+[aria-pressed=true]>.lage>.dose{transform:rotateY(180deg)}
+.dose.neu{animation:neu .55s cubic-bezier(.2,.8,.25,1)}
+@keyframes neu{from{transform:translateY(-8%) rotateY(-70deg)}}
+.seite,.kassette>span{position:absolute;display:block;backface-visibility:hidden;overflow:hidden}
+.seite{background:var(--bt);border-radius:calc(var(--w)*.01)}
+.seite:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none}
+.vorn,.hinten{inset:0;transform:translateZ(var(--tief));background-size:100% 100%}
+.hinten{transform:rotateY(180deg) translateZ(var(--tief))}
+.vorn:after,.hinten:after{background:linear-gradient(90deg,#0006,#0000 2.2%,#fff3 3.1%,#0000 5%),linear-gradient(112deg,#fff0 24%,#ffffff2b 33%,#ffffff10 42%,#fff0 43%);box-shadow:inset 1px 0 2px #fff8,inset -2px -2px 3px #0005}
+.rl,.rr{top:0;width:calc(var(--tief)*2);height:100%;background:var(--band);color:var(--bh);display:flex!important;flex-direction:column;align-items:center;justify-content:space-between;padding:7% 0;font:800 calc(var(--w)*.125)/1 var(--titel)}
+.rl{left:0;transform-origin:left;transform:translateZ(calc(var(--tief)*-1)) rotateY(-90deg)}
+.rr{right:0;transform-origin:right;transform:translateZ(calc(var(--tief)*-1)) rotateY(90deg)}
+.rl:after,.rr:after{background:linear-gradient(90deg,#0000003d,#0000 30%,#ffffff26 88%,#0002)}
+.seite b{font-size:.62em;border:2px solid;padding:.04em .16em;transform:skewX(-6deg)}
+.seite strong{writing-mode:vertical-rl;font-weight:800}
+.seite i{font:700 .52em/1 var(--mono);writing-mode:vertical-rl;color:var(--b2);max-height:32%}
+.boden{bottom:0;width:100%;height:calc(var(--tief)*2);transform-origin:bottom;transform:translateZ(calc(var(--tief)*-1)) rotateX(-90deg);background:#0d0e12}
+/* Rückseite */
+.hinten{display:flex!important;flex-direction:column;text-align:left;color:var(--bh);padding:7% 7.5% 6%;font:500 calc(var(--w)*.063)/1.36 Barlow,sans-serif}
+.hinten .streifbild{display:block;height:27%;margin:0 -9% 6%;background-size:cover;background-position:70% 50%;border-bottom:calc(var(--w)*.022) solid var(--band)}
+.hinten em{display:block;font:800 1.75em/1.02 var(--titel);color:var(--b2);margin-bottom:.3em}
+.hinten ol{margin-top:auto}
+.hinten li{display:flex;gap:.5em;border-top:1px solid #ffffff3b;padding:.3em 0}
+.hinten li b{font:800 1.2em/1.15 var(--titel);border:0;padding:0;transform:none;color:var(--b2)}
+/* Aufkleber */
+.sticker{position:absolute;right:5%;top:31%;width:37%;aspect-ratio:1;display:grid;place-content:center;justify-items:center;background:#ffe04d;color:#1b1503;transform:rotate(-13deg);font:800 calc(var(--w)*.074)/.95 var(--titel);clip-path:polygon(50% 0,58% 9%,69% 3%,74% 14%,86% 12%,87% 24%,98% 28%,94% 39%,100% 50%,94% 60%,98% 72%,87% 76%,86% 88%,74% 86%,69% 97%,58% 91%,50% 100%,42% 91%,31% 97%,26% 86%,14% 88%,13% 76%,2% 72%,6% 60%,0 50%,6% 39%,2% 28%,13% 24%,14% 12%,26% 14%,31% 3%,42% 9%)}
+.sticker b{font-size:1em;border:0;padding:0;transform:none}
+/* Kassette, schaut oben heraus */
+.kassette{inset:1.4%;--t:calc(var(--tief)*.8);transform:translateY(-4.4%);transition:transform .45s cubic-bezier(.25,.7,.25,1)}
+.kv,.kh,.kl,.kr,.ko{background:linear-gradient(110deg,#fff2,#0000 40%),#24232a}
+.kv{inset:0;transform:translateZ(var(--t));border-radius:calc(var(--w)*.016);box-shadow:inset 1px 2px 2px #fff5;padding:4%}
+.kh{inset:0;transform:rotateY(180deg) translateZ(var(--t));border-radius:calc(var(--w)*.016);box-shadow:inset 1px 2px 2px #fff5}
+.fenster{position:relative;display:block;height:30%;background:#0e0f14;border-radius:4px;overflow:hidden}
+.wickel{position:absolute;top:50%;width:34%;aspect-ratio:1;border-radius:50%;translate:-50% -50%;background:radial-gradient(#0b0b0f 0 14%,#ece8da 15% 34%,#19130f 35% calc(35% + var(--r,.5)*34%),#0000 calc(36% + var(--r,.5)*34%))}
+.wickel.a{left:27%;--r:calc(1 - var(--voll,.02))}.wickel.b{left:73%;--r:var(--voll,.02)}
+.etikett{display:grid;place-content:center;text-align:center;margin-top:7%;height:22%;background:var(--bh);color:var(--bt);border-top:calc(var(--w)*.03) solid var(--band);font:500 calc(var(--w)*.058)/1.2 Barlow,sans-serif}
+.etikett b{font:800 calc(var(--w)*.1)/1 var(--titel)}
+.kl,.kr{top:0;height:100%;width:calc(var(--t)*2)}
+.kl{left:0;transform-origin:left;transform:translateZ(calc(var(--t)*-1)) rotateY(-90deg)}
+.kr{right:0;transform-origin:right;transform:translateZ(calc(var(--t)*-1)) rotateY(90deg)}
+.ko{top:0;width:100%;height:calc(var(--t)*2);transform-origin:top;transform:translateZ(calc(var(--t)*-1)) rotateX(90deg)}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  .huelle:hover .lage{--x:var(--kipp,0deg);--y:calc(8deg + var(--schwenk,0deg));--z:-1deg}
+  .huelle:hover .kassette{transform:translateY(-10%)}
+}
+
+/* ---- Stapel ---- */
+.stapel{margin-top:38px;display:grid;gap:2px;padding-right:14px}
+.stapel button{
+  position:relative;width:100%;height:46px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:9px;padding:3px 9px 0 8px;color:var(--bh);text-align:left;border-radius:2px;
+  background:linear-gradient(#ffffff40 0 3px,#0000 3px 88%,#0004),linear-gradient(90deg,#0003,#0000 5% 95%,#0003),var(--band);box-shadow:0 2px 2px rgb(var(--schatten)/.55),0 9px 12px -8px rgb(var(--schatten)/.8);
+  transform:translateX(var(--v,0)) rotate(var(--k,0deg));transition:transform .26s cubic-bezier(.2,.8,.3,1)
+}
+.stapel li:nth-child(1) button{--v:3px}.stapel li:nth-child(2) button{--v:-2px;--k:.35deg}.stapel li:nth-child(3) button{--v:5px;--k:-.25deg}.stapel li:nth-child(4) button{--v:0px}.stapel li:nth-child(5) button{--v:2px;--k:.2deg}
+.stapel button:hover{--v:9px;--k:0deg}
+.stapel [aria-current]{--v:16px!important;--k:0deg!important}
+.stapel strong{font:800 21px/1 var(--titel);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stapel b{font:800 21px/1 var(--titel);background:var(--bh);color:var(--bt);padding:3px 7px 4px;border-radius:2px}
+.vier{display:flex;gap:3px}
+.vier i{width:9px;height:9px;border-radius:50%;box-shadow:inset 0 0 0 2px #ffffff94}
+.vier i[data-stand="2"]{background:var(--b2);box-shadow:none}
+.vier i[data-stand="1"]{background:linear-gradient(90deg,var(--b2) 50%,#0000 0);box-shadow:inset 0 0 0 2px var(--b2)}
+@media(max-width:1080px){.stapel{margin-top:0}}
+@media(max-width:700px){.stapel{order:-1;padding:0 16px 0 0}.stapel button{height:52px}}

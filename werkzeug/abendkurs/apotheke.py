@@ -7,7 +7,7 @@ def szene(breite, proben, probe=False):
     # Tresen: hier steht die Schublade
     kiste(0, -.12, .35, 16, .12, 2.9, nuss); kiste(0, -.2, 1.72, 16, .08, .12, eiche); kiste(0, -2, -.9, 16, 1.9, .1, tief)
     Z = -4.6
-    kiste(-10.2, -2, Z - .5, 12, 8, .1, wand); kiste(7.6, -2, Z - .5, 17.2, 8, .1, wand); kiste(-2.65, 3.1, Z - .5, 4, 3, .1, wand); kiste(-2.65, -2.4, Z - .3, 4, 1.9, .1, wand)
+    kiste(-10.2, -2, Z - .5, 12, 8, .1, wand); kiste(7.6, -2, Z - .5, 17.2, 8, .1, wand); kiste(-2.6, 3.1, Z - .5, 3.18, 3, .1, wand); kiste(-2.65, -2.4, Z - .3, 4, 1.9, .1, wand)
     # Schubladenwand, links und rechts vom Fenster
     def schrank(x0, x1, dk=1.):
         w = x1 - x0; n = int(round(w / .62)); q = w / n
@@ -31,6 +31,7 @@ def szene(breite, proben, probe=False):
     kiste(fx, -.55, Z + .15, fw, .14, .75, leiste)
     for i in (-1, 0, 1): kiste(fx + i * fw / 4, -.4, Z + .05, .055, 4.4, .06, nussz)
     for y in (.55, 1.55, 2.5): kiste(fx, y, Z + .05, fw, .05, .06, nuss)
+    kiste(fx, 2.96, Z + .12, fw + .5, .26, .62, leiste); kiste(fx, 3.22, Z + .14, fw + .66, .07, .74, nuss)
     schrift('EKEHTOPA', fx, 2.12, Z + .0, .34, mat('#e9b85c', rau=.3, metall=.6, fleck=0), dick=.012) if False else None
     # Fensterbank: Pflanzen und Katze
     for x, h in ((-3.86, .5), (-1.5, .42)):
