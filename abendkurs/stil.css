@@ -146,6 +146,7 @@ code{font:700 .94em/1 var(--mono);white-space:nowrap}
   background:linear-gradient(100deg,#fffef8,var(--papier) 40%,#fbf5e2);border-radius:5px;box-shadow:0 1px 1px rgb(var(--schatten)/.4),0 16px 24px -14px rgb(var(--schatten)/.55)
 }
 .text h2{font-size:clamp(25px,3.5cqw,33px)}
+.text h2:focus-visible{outline:none} /* bekommt den Fokus nur, damit Tab und Vorleser hier weitermachen */
 .text h2 code{font-size:.82em;color:var(--blau)}
 .text p{margin-top:8px;max-width:56ch;text-wrap:pretty}
 .text code{color:var(--blau)}
