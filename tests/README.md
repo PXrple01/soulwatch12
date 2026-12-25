@@ -33,6 +33,10 @@ Bei jedem Push laufen sie automatisch auf GitHub (`.github/workflows/tests.yml`,
 | `15-videothek` | Videothek: flache Regalwand (Regale, Hülle nehmen, Aktionen, Suche, Filter, Pfeiltasten), 3D mit Software-WebGL (Theke mit Deko, Suche mit Kameraflug, Kassette einlegen, Filter, Gang-Übersicht, Tastatur, Begehen; v3: Schatten/Leuchten, Ansicht-Menü mit Tag/Nacht/VHS/Sparsam, Popcorn, Ventilatoren, abgegriffene Hüllen) |
 | `16-widget-link` | Bewerten per Link vom Marvel-Widget (`?bewerten=…&titel=…&punkte=…`): ID, Titel-Suche, unbekannter Film, ungültige Punkte, erst nach Personenwahl |
 | `17-watchgoat` | WatchGoat (`watchgoat.html`): Soul-Watch-Stand vom Gerät und aus der Cloud (nur gelesen), Sets A/B/C, freie Kombination, ★ Regiewahl, alle 30 Modelle mit Software-WebGL, Hover/Klick/Escape/Pfeiltasten, Touch (erst enthüllen, dann springen), reduzierte Bewegung, Textvorschau ohne WebGL, 320/390/820/1440 px ohne seitliches Scrollen, localStorage bleibt unverändert |
+| `18-abendkurs` | Abendkurs (`abendkurs.html`): alle 80 Fassungen und 3000 zufällig überspielte rechnen wie echtes JavaScript, richtig/falsch/gar nicht tippen, Motte, Überspielen, Endlosschleife, alle 20 Abende am Stück, Fortschritt nach dem Neuladen |
+| `19-abendkurs-geraete` | Abendkurs auf Geräten: Tastatur, Handy, Codezeilen bei 320/360 px, sieben Breiten ohne seitliches Scrollen, neue Fassung bei offener Seite, reduzierte Bewegung, ohne WebGL, keine fremden Anfragen |
+
+`abendkurs-helfer.js` enthält die gemeinsamen Handgriffe für 18 und 19 und wird nicht selbst gestartet.
 
 Neue Tests: Datei `NN-name.test.js` anlegen und `L.run('Name', async (browser, t) => { … t.ok(bedingung, 'Text', info) … })`
 verwenden. Seitenfehler werden über `t.watch(page)` automatisch zu einer fehlgeschlagenen Prüfung.

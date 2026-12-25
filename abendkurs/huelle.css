@@ -55,7 +55,7 @@
 .ko{top:0;width:100%;height:calc(var(--t)*2);transform-origin:top;transform:translateZ(calc(var(--t)*-1)) rotateX(90deg)}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
   .huelle:hover .lage{--x:var(--kipp,0deg);--y:calc(8deg + var(--schwenk,0deg));--z:-1deg}
-  .huelle:hover .kassette{transform:translateY(-10%)}
+  .huelle:hover .kassette{transform:translateY(-7%)}
 }
 
 /* ---- Stapel ---- */
@@ -68,7 +68,7 @@
 .stapel li:nth-child(1) button{--v:3px}.stapel li:nth-child(2) button{--v:-2px;--k:.35deg}.stapel li:nth-child(3) button{--v:5px;--k:-.25deg}.stapel li:nth-child(4) button{--v:0px}.stapel li:nth-child(5) button{--v:2px;--k:.2deg}
 .stapel button:hover{--v:9px;--k:0deg}
 .stapel [aria-current]{--v:16px!important;--k:0deg!important}
-.stapel strong{font:800 21px/1 var(--titel);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stapel strong{font:800 21px/1.3 var(--titel);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stapel b{font:800 21px/1 var(--titel);background:var(--bh);color:var(--bt);padding:3px 7px 4px;border-radius:2px}
 .vier{display:flex;gap:3px}
 .vier i{width:9px;height:9px;border-radius:50%;box-shadow:inset 0 0 0 2px #ffffff94}

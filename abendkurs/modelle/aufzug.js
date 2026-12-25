@@ -54,16 +54,17 @@
           const liste = q => { const v = q && (q.sicht || []).find(e => Array.isArray(e.wert)); return v && v.wert }
           const erste = liste(lauf.band.find(liste)) || [], vorher = i ? liste(lauf.band[i - 1]) || erste : erste, jetzt = liste(s) || vorher
           const Y0 = .05, y = q => Y0 + q * FH, auf = new Array(6).fill(0), hell = new Array(6).fill(0), werte = vorher.slice()
-          let hub = 0, neuX = 0, neuY = 0, schwebt = -1, z0 = vorher.length, inKab = '', kabY = 0, zahl = []
+          const alt = vorher.length; let hub = 0, neuX = 0, neuY = 0, schwebt = -1, z0 = alt, wuchs = 1, inKab = '', kabY = 0, zahl = []
           // Wo steht der Aufzug am Anfang dieses Schritts? Nach dem Abholen immer oben am Dach.
           const holt = q => q && q.art === 'let' && !Array.isArray(q.wert) && q.rechnung && q.rechnung.liest.some(e => e.nr !== undefined || e.laenge)
           let start = 0, tr = ''; for (let j = 0; j < i; j++) if (holt(lauf.band[j])) { start = (liste(lauf.band[j]) || []).length - .0; tr = AK.zeig(lauf.band[j].wert) }
           kabY = Math.min(start, Math.max(0, z0 - 1)); inKab = tr
           if (s.art === 'let' && Array.isArray(s.wert)) { const N = s.wert.length; for (let q = 0; q < N; q++) { auf[q] = teil(u, .06 + q * .4 / N, .24 + q * .4 / N) * (1 - teil(u, .8, .98)); hell[q] = auf[q] } }
           else if (s.art === '=' && s.nr !== undefined && s.nr < 6) {
-            const q = s.nr; auf[q] = teil(u, .02, .2) * (1 - teil(u, .84, 1)); const a = klemm((u - .2) / .36), b = klemm((u - .42) / .34)
+            // Eine Nummer über dem Dach: Dann wachsen erst die fehlenden Stockwerke aus dem Haus
+            const q = s.nr; if (q >= alt) { z0 = q + 1; wuchs = teil(u, .02, .34) } auf[q] = teil(u, .02, .2) * (1 - teil(u, .84, 1)) * (wuchs < 1 ? 0 : 1); const a = klemm((u - .2) / .36), b = klemm((u - .42) / .34)
             werte[q] = u < .2 ? s.alt : b >= 1 ? s.wert : undefined
-            if (a > 0 && a < 1) zahl.push([s.alt, FX - a * 1.5, y(q) + FH * .5 + .5 * a - 1.5 * a * a, D / 2 + .05 + a * .5, .34, a * 1.6]); if (b > 0 && b < 1) zahl.push([s.wert, FX, y(q) + FH * .52 + (1 - fall(b)) * 1.2, D / 2 + .05 + .4 * (1 - b), .34, 0])
+            if (a > 0 && a < 1 && s.alt !== undefined) zahl.push([s.alt, FX - a * 1.5, y(q) + FH * .5 + .5 * a - 1.5 * a * a, D / 2 + .05 + a * .5, .34, a * 1.6]); if (b > 0 && b < 1) zahl.push([s.wert, FX, y(q) + FH * .52 + (1 - fall(b)) * 1.2, D / 2 + .05 + .4 * (1 - b), .34, 0])
           } else if (s.art === 'push') {
             hub = teil(u, .02, .26); schwebt = s.nr; werte[s.nr] = s.wert; z0 = jetzt.length; const a = teil(u, .16, .6), b = teil(u, .58, .72); neuX = (1 - a) * 2.4; neuY = (1 - b) * .16; auf[s.nr] = 1 - teil(u, .82, .98)
           } else if (holt(s)) {
@@ -80,14 +81,14 @@
             })
             kabY = misch(ort, N - 1, teil(u, .76, .98)); if (u > .76) inKab = s.wert === undefined ? '?' : AK.zeig(s.wert)
           }
-          const Z = z0, dachY = y(vorher.length) + (schwebt >= 0 ? hub * FH : 0)
+          const Z = z0, dachY = y(alt) + (schwebt >= 0 ? hub * FH : (z0 - alt) * FH * wuchs)
           stock.forEach((q, e) => {
             const da = e < Z || e === schwebt; for (const t of Object.values(q)) t.an = da; licht[e].an = da && auf[e] > .02; if (!da) return
-            const dx = e === schwebt ? neuX : 0, yy = y(e) + (e === schwebt ? neuY : 0), P = T(dx, yy, 0), v = werte[e], offen = Math.max(auf[e], neugier && e === 0 ? neugier * .12 : 0)
+            const dx = e === schwebt ? neuX : 0, yy = y(e) + (e === schwebt ? neuY : 0) - (e >= alt && e !== schwebt ? (e - alt + 1) * FH * (1 - wuchs) : 0), P = T(dx, yy, 0), v = werte[e], offen = Math.max(auf[e], neugier && e === 0 ? neugier * .12 : 0)
             q.t.m = X(P, S(1, FH, 1)); const fh = (fo - fu) * FH, my = (fo + fu) / 2 * FH
             q.w.m = X(P, T(FX, my, D / 2 - .07), S(1, fh, 1)); q.w.bild = v === undefined ? k.schrift(' ', { w: 64, h: 42, grund: '#5a3f3a' }) : wohnt(v); q.w.licht = .12 + offen * .55; q.w.an = offen > 0
             const zu = 1 - offen; q.l.an = zu > .01; q.l.m = X(P, T(FX, fo * FH - fh * zu / 2, D / 2 - .035), S(1, Math.max(.001, fh * zu), 1)); q.l.uv = [0, 1 - zu, 1, zu]
-            const h = hell[e]; q.s.m = X(P, T(-B / 2 + .14, FH * .55, D / 2 + .012), S(1.02)); q.n.m = X(P, T(-B / 2 + .14, FH * .55, D / 2 + .0225), S(1.02)); q.n.bild = nummer(e); q.n.licht = h * .9
+            const h = hell[e]; q.s.m = X(P, T(-B / 2 + .14, FH * .55, D / 2 + .012), S(1.02)); q.n.m = X(P, T(-B / 2 + .14, FH * .55, D / 2 + .0225), S(1.02)); q.n.bild = nummer(e); q.n.licht = h * .9; if (e >= alt && e !== schwebt) q.s.an = q.n.an = wuchs > .98
             licht[e].m = X(P, T(FX, my, D / 2 + .12), S(1.15, FH * 1.7, 1)); licht[e].ton = [1, 1, 1, .34 * auf[e]]
           })
           // Aufzug

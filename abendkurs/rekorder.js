@@ -149,9 +149,10 @@
   function motte(zeile) {
     const li = el.code.children[zeile - 1]; if (!li) return
     li.classList.add('falsch'); el.motte.hidden = false; el.motte.className = 'motte sitzt'
-    // Neben der Zeile landen, ohne sie oder ihre Nachbarn zu verdecken
-    const r = li.getBoundingClientRect(), s = el.schirm.getBoundingClientRect(), rand = Math.max(...[...el.code.children].slice(Math.max(0, zeile - 2), zeile + 1).map(q => q.getBoundingClientRect().right))
-    const X = Math.min(rand - s.left + 22, s.width - 44), Y = r.top - s.top + r.height / 2 + 6, hin = `translate(${X}px,${Y}px)`
+    // Neben der Zeile landen, ohne Code zu verdecken. Auf dem Handy ist sie so klein, dass sie in die eigene Zeile passt.
+    const s = el.schirm.getBoundingClientRect(), eng = s.width < 640, r = li.lastElementChild.getBoundingClientRect()
+    const rand = Math.max(...[...el.code.children].slice(Math.max(0, zeile - 2), zeile + 1).map(q => eng && q !== li ? 0 : q.lastElementChild.getBoundingClientRect().right))
+    const X = Math.min(rand - s.left + (eng ? 12 : 22), s.width - (eng ? 34 : 44)), Y = r.top - s.top + r.height / 2 + (eng ? 0 : 6), hin = `translate(${X}px,${Y}px)`
     el.motte.style.transform = hin; if (ruhig.matches || !el.motte.animate) return
     const b = el.schirm.clientWidth; el.motte.className = 'motte fliegt'
     el.motte.animate([[b * .97, -40], [b * .8, Y + 90], [b * .6, Y - 10], [X + b * .16, Y + 70], [X + b * .07, Y - 34], [X, Y]].map(([a, c]) => ({ transform: `translate(${a}px,${c}px)`, easing: 'ease-in-out' })), { duration: 1700 }).onfinish = () => { el.motte.className = 'motte sitzt' }
@@ -167,8 +168,9 @@
     for (let b = 0; b < AK.kurs.length; b++) for (let n = 0; n < AK.kurs[b].abende.length; n++) if (wieWeit(b, n) < 2) return { t: `Noch offen: Band ${b}, Abend ${n + 1}`, f: () => lege(b, n) }
     return null
   }
+  const nenne = v => typeof v === 'number' && v === v ? `die ${z(v)}` : `\`${z(v)}\`` // die 7, aber `undefined` und `NaN`
   function blatt(warum) {
-    const w = weiter(), kommt = `Heraus kommt ${lauf.wert === undefined ? '`undefined`' : `die ${z(lauf.wert)}`}.`; let h = '', p = '', q = ''
+    const w = weiter(), kommt = `Heraus kommt ${nenne(lauf.wert)}.`; let h = '', p = '', q = ''
     if (modus === 'frage') { h = satz(A.frage); p = 'Lies den Code und kreuz eine Zahl an. Dann läuft das Band.' }
     else if (modus === 'tipp') { h = `Dein Tipp: ${esc(z(tipp.wert))}`; p = 'Das Band läuft. Schau zu, was jede Zeile tut.' }
     else if (modus === 'richtig') { h = `<span class="nurton">Stimmt. </span>${satz(kommt)}`; p = satz(A.a.merke); q = (w ? knopf('weiter', esc(w.t)) : '<b>Alle Abende geschafft. Such dir in deinem eigenen Code eine Zeile und lies sie laut vor.</b>') + knopf('andere', 'Mit anderen Zahlen', 'schlicht') }
@@ -179,7 +181,7 @@
     else if (modus === 'eigen') {
       if (lauf.halt) { h = 'Das hört nie auf'; p = 'Programmierer nennen das eine Endlosschleife: Die Bedingung in der Mitte stimmt immer. Der Rekorder zieht darum nach ein paar Runden den Stecker.' }
       else if (lauf.fehler) { h = 'Hier bleibt das Band stehen'; p = satz(lauf.fehler.text) }
-      else { h = satz(kommt); p = `Im Original kommt ${A.lauf.wert === undefined ? '<code>undefined</code>' : `die ${esc(z(A.lauf.wert))}`} heraus.` }
+      else { h = satz(kommt); p = satz(lauf.wert !== lauf.wert ? '`NaN` heißt „keine Zahl“. Mit `undefined` kann man nicht rechnen.' : `Im Original kommt ${nenne(A.lauf.wert)} heraus.`) }
       q = knopf('rec', 'Weiter ändern') + knopf('original', 'Original zurückholen', 'schlicht')
     }
     if (warum) p = satz(warum)
@@ -204,10 +206,12 @@
 
   // ---------- Überspielen ----------
   function aufnahme() {
-    AK.ton.taste(); if (['aufnahme', 'probelauf', 'eigen'].includes(modus) && modus === 'aufnahme') return original()
+    AK.ton.taste(); if (modus === 'aufnahme') return original()
     modus = 'aufnahme'; tipp = null; halte(); motteWeg(); if (wahl < 0) wahl = AK.zerlege(text).findIndex(m => m.art === 'zahl')
     const los = () => { schreibeCode(); gezeigt = ''; blatt(); zeige(); wach() }; x > 0 ? spule(los) : los(); knoepfe()
   }
+  // Steht die Zahl in haus[…], ist sie eine Stockwerknummer. Mehr als sechs Stockwerke passen nicht ins Bild.
+  const istNummer = k => k > 1 && marken[k - 1].wert === '[' && marken[k - 2].art === 'name' && marken[k + 1] && marken[k + 1].wert === ']'
   function aendere(neu) {
     const m = marken[wahl]; if (!m || m.wert === neu) return
     text = text.slice(0, m.von) + neu + text.slice(m.bis); AK.ton.taste(); schreibeCode(); gezeigt = ''; zeige(); steller()
@@ -224,7 +228,7 @@
     modus = 'frage'; tipp = null; wahl = -1; text = A.code; lauf = A.lauf
     if (neu) wechsle(erst)
     einlegen(); register(); blatt(); knoepfe(); fortschritt()
-    try { history.replaceState(null, '', `#${A.b.id}/${nr + 1}`) } catch { /* in manchen Rahmen gesperrt */ }
+    try { history.replaceState(null, '', `#${A.b.id}-${nr + 1}`) } catch { /* in manchen Rahmen gesperrt */ }
   }
   function wechsle(erst) {
     const b = A.b; D.body.dataset.band = A.band
@@ -233,8 +237,8 @@
     el.vorn.style.backgroundImage = `url(abendkurs/druck/${b.id}.webp)`
     el.hinten.innerHTML = `<span class="streifbild" style="background-image:url(abendkurs/bilder/${ORT[A.band]}-klein.webp)"></span><em>${esc(b.thema)}</em><span>${esc(b.wozu)}</span><ol>${b.abende.map((a, n) => `<li><b>${n + 1}</b>${esc(a.titel)}</li>`).join('')}</ol>`
     el.huelle.setAttribute('aria-pressed', 'false'); el.huelle.setAttribute('aria-label', `Kassette Band ${A.band}, ${b.titel}: umdrehen`)
-    const e = b.echt; el.echttitel.textContent = `So steht es in deinem ${e.app}`; if (/^Soul/.test(e.app)) el.echttitel.textContent = `So steht es in ${e.app}`
-    el.echttext.innerHTML = satz(e.text); el.echtdatei.textContent = `${e.app}, Datei ${e.datei}`
+    const e = b.echt; el.echttitel.textContent = e.titel.replace('Soul Watch', 'Soul\u00a0Watch')
+    el.echttext.innerHTML = satz(e.text); el.echtdatei.textContent = `Soul Watch, Datei ${e.datei}`
     el.echtcode.innerHTML = e.zeilen.map(t => t.trim().startsWith('//') ? `<span class="bemerkung">${esc(t)}</span>` : esc(t).replace(/\b(let|if|for|return|const)\b/g, '<span class="thema">$1</span>')).join('\n')
     if (erst) return
     for (const [q, k] of [[el.dose, 'neu'], [el.klappe, 'rein']]) { q.classList.remove(k); void q.offsetWidth; q.classList.add(k) }
@@ -245,7 +249,12 @@
   }
   function fortschritt() {
     const n = alle(), g = geschafft(A.band); el.punkte.innerHTML = `<b>${n}</b> von ${ANZAHL}<span> Abenden geschafft</span>`
-    el.stapel.innerHTML = AK.kurs.map((b, k) => `<li data-band="${k}"><button data-k="${k}"${k === A.band ? ' aria-current="true"' : ''} aria-label="Band ${k}: ${esc(b.titel)}, ${esc(b.thema)}, ${geschafft(k)} von 4 geschafft"><b>${k}</b><strong>${esc(b.titel)}</strong><span class="vier">${b.abende.map((a, m) => `<i data-stand="${wieWeit(k, m)}"></i>`).join('')}</span></button></li>`).join('')
+    if (!el.stapel.children.length) el.stapel.innerHTML = AK.kurs.map((b, k) => `<li data-band="${k}"><button data-k="${k}"><b>${k}</b><strong>${esc(b.titel)}</strong><span class="vier">${'<i></i>'.repeat(b.abende.length)}</span></button></li>`).join('')
+    AK.kurs.forEach((b, k) => {
+      const q = el.stapel.children[k].firstElementChild; q.setAttribute('aria-label', `Band ${k}: ${b.titel}, ${b.thema}, ${geschafft(k)} von ${b.abende.length} geschafft`)
+      k === A.band ? q.setAttribute('aria-current', 'true') : q.removeAttribute('aria-current')
+      q.querySelectorAll('i').forEach((p, m) => { p.dataset.stand = wieWeit(k, m) })
+    })
     el.huelle.style.setProperty('--voll', g / 4 || .02); el.sticker.hidden = g < 4
     if (A) register()
     el.seiten.innerHTML = AK.kurs.map((b, k) => `<section><h3>${k}. ${esc(b.titel)} <code>${esc(b.wort)}</code></h3><ol>${b.abende.map((a, m) => { const w = wieWeit(k, m); return `<li><button data-k="${k}" data-nr="${m}" data-stand="${w}">${esc(a.titel)}</button>${w === 2 ? `<p>${satz(a.merke)}</p>` : ''}</li>` }).join('')}</ol></section>`).join('') + '<p class="katze">Auf jedem Band sitzt übrigens dieselbe Katze. Hast du sie gefunden?</p>'
@@ -253,18 +262,20 @@
   function imBild() { const r = el.schirm.getBoundingClientRect(); if (r.top < 0 || r.top > innerHeight * .5) el.schirm.scrollIntoView({ block: 'start', behavior: ruhig.matches ? 'auto' : 'smooth' }) }
 
   // ---------- Bildtakt: läuft nur, wenn man das Bild sieht ----------
-  let laufend = 0, vorher = 0, gemalt = 0, traege = 0, lahm = false, scharf = true
+  const PAUSE = 25000 // so lange bewegt sich das Bild ohne Bedienung noch, dann schont es den Akku
+  let laufend = 0, vorher = 0, gemalt = 0, regung = 0, traege = 0, lahm = false, scharf = true
   const malt = () => sichtbar && !D.hidden
-  function wach() { if (!laufend && malt()) { vorher = performance.now(); laufend = requestAnimationFrame(takt) } }
+  function wach() { regung = performance.now(); if (!laufend && malt()) { vorher = performance.now(); laufend = requestAnimationFrame(takt) } }
   function takt(t) {
     laufend = 0; const dt = klemm(t - vorher, 0, 60), regt = laeuft || spult || Math.abs(will - neugier) > .01
+    if (regt) regung = t
     if (!regt && t - gemalt < 30) { laufend = requestAnimationFrame(takt); return }
     // Langsame Geräte: in Bewegung etwas gröber zeichnen, im Stand wieder scharf und ohne Leerlauf-Bewegung
     if (laeuft && bild) { traege = traege * .95 + (t - vorher) * .05; if (traege > 30 && guete > .5) { guete -= .25; traege = 17; lahm = true; scharf = true } }
     if (bild && scharf === (lahm && !!regt)) { scharf = !scharf; masse() }
     vorher = t; gemalt = t; if (!ruhig.matches) uhr += dt / 1000
     neugier += (will - neugier) * Math.min(1, dt / 130); vor(dt); zeige(); male()
-    if (malt() && (regt || laeuft || spult || !(ruhig.matches || lahm))) laufend = requestAnimationFrame(takt)
+    if (malt() && (regt || laeuft || spult || !(ruhig.matches || lahm || t - regung > PAUSE))) laufend = requestAnimationFrame(takt)
   }
   function male() {
     if (!bild) return
@@ -283,13 +294,13 @@
   el.scheibe.onpointerenter = e => { if (e.pointerType === 'mouse') { will = 1; wach() } }
   el.scheibe.onpointerleave = () => { will = 0; wach() }
   el.regler.oninput = () => { if (modus === 'aufnahme') return; halte(); spult = null; setze(+el.regler.value); wach(); if (!malt()) zeige() }
-  el.regler.onchange = () => { if (x >= lauf.band.length && modus === 'frage') ende() }
+  el.regler.onchange = () => { if (x >= lauf.band.length && ['frage', 'tipp', 'probelauf'].includes(modus)) ende() }
   el.regler.onkeydown = e => { if (/^Arrow/.test(e.key)) { e.preventDefault(); /Right|Up/.test(e.key) ? schrittVor() : schrittZurueck() } else if (e.key === 'Home') { e.preventDefault(); spule() } }
   el.karten.onclick = e => {
     const k = e.target.closest('button'); if (!k || k.disabled) return
     if (k.dataset.n) return tippe(+k.dataset.n)
     const m = marken[wahl]; if (!m) return
-    if (k.dataset.dreh) { aendere(String(klemm(+m.wert + +k.dataset.dreh, 0, 99))); el.karten.querySelector(`[data-dreh="${k.dataset.dreh}"]`).focus({ preventScroll: true }) } else { const o = k.dataset.op; aendere(o); [...el.karten.children].find(q => q.dataset.op === o).focus({ preventScroll: true }) }
+    if (k.dataset.dreh) { aendere(String(klemm(+m.wert + +k.dataset.dreh, 0, istNummer(wahl) ? 5 : 99))); el.karten.querySelector(`[data-dreh="${k.dataset.dreh}"]`).focus({ preventScroll: true }) } else { const o = k.dataset.op; aendere(o); [...el.karten.children].find(q => q.dataset.op === o).focus({ preventScroll: true }) }
   }
   el.code.onclick = e => { const k = e.target.closest('.stelle'); if (!k) return; wahl = +k.dataset.k; AK.ton.taste(); schreibeCode(); gezeigt = ''; zeige(); steller(); const q = el.code.querySelector(`[data-k="${wahl}"]`); if (q) q.focus({ preventScroll: true }) }
   el.pulte.onclick = e => {
@@ -306,9 +317,9 @@
   el.register.onclick = e => { const k = e.target.closest('button'); if (k) { AK.ton.taste(); lege(A.band, +k.dataset.nr); const q = el.register.querySelector('[aria-current]'); if (q) q.focus({ preventScroll: true }) } }
   el.stapel.onclick = e => {
     const k = e.target.closest('button'); if (!k) return; const b = +k.dataset.k; if (b === A.band) return imBild()
-    const offen = AK.kurs[b].abende.findIndex((a, n) => wieWeit(b, n) < 2); lege(b, Math.max(0, offen)); const q = el.stapel.querySelector('[aria-current]'); if (q) q.focus({ preventScroll: true }); imBild()
+    const offen = AK.kurs[b].abende.findIndex((a, n) => wieWeit(b, n) < 2); lege(b, Math.max(0, offen)); imBild()
   }
-  el.seiten.onclick = e => { const k = e.target.closest('button'); if (k) { lege(+k.dataset.k, +k.dataset.nr); imBild() } }
+  el.seiten.onclick = e => { const k = e.target.closest('button'); if (k) { lege(+k.dataset.k, +k.dataset.nr); D.getElementById('abendtitel').focus({ preventScroll: true }); imBild() } }
   el.huelle.onclick = () => { AK.ton.taste(); el.huelle.setAttribute('aria-pressed', el.huelle.getAttribute('aria-pressed') !== 'true') }
   el.huelle.onpointermove = e => { const r = el.huelle.getBoundingClientRect(); el.huelle.style.setProperty('--schwenk', `${((e.clientX - r.left) / r.width - .5) * 34}deg`); el.huelle.style.setProperty('--kipp', `${(.5 - (e.clientY - r.top) / r.height) * 18}deg`) }
   let sicher = 0
@@ -324,12 +335,23 @@
   })
   addEventListener('hashchange', () => { const h = ausAdresse(); if (h && (h[0] !== A.band || h[1] !== A.nr)) lege(...h) })
   D.addEventListener('visibilitychange', () => { if (D.hidden) { AK.ton.motor(false); AK.ton.spulen(false) } else { if (laeuft) AK.ton.motor(true); wach() } })
-  function ausAdresse() { const m = /^#([a-z]+)\/([1-4])$/.exec(location.hash); if (!m) return null; const b = AK.kurs.findIndex(k => k.id === m[1]); return b < 0 ? null : [b, m[2] - 1] }
+  function ausAdresse() { const m = /^#([a-z]+)-([1-4])$/.exec(location.hash); if (!m) return null; const b = AK.kurs.findIndex(k => k.id === m[1]); return b < 0 ? null : [b, m[2] - 1] }
 
   // ---------- Los ----------
   lade(); lege(...(ausAdresse() || [stand.band, stand.nr])); el.ton.setAttribute('aria-pressed', stand.ton)
   if (stand.ton) addEventListener('pointerdown', () => AK.ton.schalte(true), { once: true })
-  new IntersectionObserver(l => { sichtbar = l[l.length - 1].isIntersecting; wach() }).observe(el.scheibe)
+  // Wird die Seite neu veröffentlicht, während sie jemand offen hat, geht es an derselben Stelle weiter.
+  const merke = () => ({ band: A.band, nr: A.nr, satz: A.satz, modus, text, wahl, x, tipp: A.karten.indexOf(tipp) })
+  function wieder(d) {
+    if (!d || !AK.kurs[d.band] || !AK.kurs[d.band].abende[d.nr] || typeof d.text !== 'string') return
+    lege(d.band, d.nr, d.satz | 0); const eigen = ['aufnahme', 'probelauf', 'eigen'].includes(d.modus)
+    if (eigen) { text = d.text; wahl = d.wahl | 0; if (d.modus !== 'aufnahme') lauf = AK.spiele(text, A.ziel) } else tipp = A.karten[d.tipp] || null
+    modus = !eigen && d.modus !== 'frage' && d.modus !== 'gesehen' && !tipp ? 'frage' : d.modus
+    einlegen(); if (modus !== 'aufnahme') setze(+d.x || 0); gezeigt = ''; blatt(); knoepfe(); zeige(); if (modus === 'falsch') motte(tipp.zeile); wach()
+  }
+  const heiss = globalThis.claude && globalThis.claude.hot
+  if (heiss) { if (heiss.snapshot) heiss.snapshot(merke); heiss.ready ? heiss.ready(wieder) : wieder(heiss.data) }
+  new IntersectionObserver(l => { sichtbar = l[l.length - 1].isIntersecting; if (laeuft) AK.ton.motor(sichtbar); wach() }).observe(el.scheibe)
   new ResizeObserver(() => { masse(); gezeigt = ''; zeige(); male(); if (!el.motte.hidden && tipp) motte.call(null, tipp.zeile) }).observe(el.scheibe)
   const schriften = D.fonts ? Promise.all(['800 40px "Barlow Condensed"', '700 40px "Sometype Mono"'].map(f => D.fonts.load(f))).catch(() => {}) : Promise.resolve()
   schriften.then(() => {

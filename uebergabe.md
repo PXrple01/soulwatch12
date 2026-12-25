@@ -588,3 +588,33 @@ Eigene Seite `watchgoat.html` neben der Watchlist. Sie **liest** Soul Watch nur 
 - Tests: `tests/17-watchgoat.test.js` (34 Prüfungen, ~35 s).
 - sw.js: Cache `jj-watchlist-v48`.
 
+
+### Neu: Abendkurs – dritte Seite, Programmieren lernen auf fünf Kassetten (25.12.2026)
+Eigene Seite `abendkurs.html`. Der Auftrag war, den Design-Plan des Skills AniLog Studio für einen **anderen Zweck** zu nutzen. Sie hat mit den Daten der Watchlist nichts zu tun: liest nichts, schreibt nichts, keine Cloud, keine fremden Anfragen. Status: liegt auf dem Arbeits-Branch, **noch nicht auf `main`** (Freigabe durch den Nutzer steht aus).
+
+**Idee:** In AniLog gibt ein Gegenstand aus der Serie eine Zahl frei, die nächste Folge. Ein kurzes Programm tut dasselbe: Es rechnet, und am Ende steht eine Zahl. Und ein Videorekorder hat genau die Tasten, die man zum Code-Lesen braucht: abspielen, Schritt vor und zurück, zurückspulen, überspielen.
+
+| AniLog | Abendkurs |
+|---|---|
+| Serie | Grundbegriff (Variable, Bedingung, Schleife, Funktion, Liste) |
+| VHS-Hülle | Lernkassette, vorn der Begriff als Bild |
+| Japanischer Titelstreifen | Schlüsselwort als „Originaltitel“ (`let`, `if`, `for`, `function`, `[ ]`) |
+| Panorama kurz vor einer Handlung | Ort, an dem es den Begriff im Alltag gibt: Apotheke, Stellwerk, Jahrmarkt, Waffelstand, Hochhaus |
+| Requisit enthüllt die nächste Folge | Requisit führt jede Codezeile aus und zeigt das Ergebnis an einer Stelle, die nur es hat (Zettel in der Schublade, Waffel, Dachreklame …) |
+| Folge | Abend (4 je Band, 20 insgesamt) |
+| Sets A/B/C mischen | Überspielen: Zahlen und Zeichen im Code ändern und die eigene Fassung abspielen |
+
+- **Ablauf eines Abends:** Code lesen → Zahl ankreuzen → das Band läuft Zeile für Zeile → Stempel „Stimmt“ oder „Nicht ganz“. Bei einem falschen Tipp setzt sich eine Motte (englisch „bug“) an die Zeile, an der der Denkfehler hängt, und der Text erklärt genau diesen Irrtum. „Mit anderen Zahlen“ gibt vier Fassungen je Abend. Richtig gelöste Abende schreiben einen Merksatz ins Heft.
+- **Dateien:** `abendkurs.html`, `abendkurs/` mit
+  - `kurs.js` – alle Lektionen: Code, Zahlensätze, typische Irrtümer mit Zeile und Erklärung, Untertitel, Merksätze, Beispiele aus Soul Watch. Die richtige Antwort steht nirgends, sie wird immer ausgerechnet.
+  - `sprache.js` – kleiner Abspieler für einen Ausschnitt von JavaScript (`let`, Zuweisung, `if/else`, `for`, `function`, Listen, `push`, `length`, + − * und Vergleiche). Ohne `eval`; Endlosschleifen werden angehalten.
+  - `rekorder.js` – Ablauf der Seite. Zustände: `frage → tipp → richtig | falsch`, `gesehen`, `aufnahme → probelauf → eigen`.
+  - `gl.js` und `modelle/` – 3D-Bühne (Schwester von `watchgoat/gl.js`) und die fünf Gegenstände. `ton.js` – alle Geräusche werden erzeugt, der Ton ist am Anfang aus.
+  - `stil.css`, `huelle.css`, `bilder/`, `druck/`, `schrift/` (Barlow, Barlow Condensed, Sometype Mono unter OFL).
+- **Bilder** sind alle selbst gebaut (Blender-Skripte in `werkzeug/abendkurs/`, Anleitung dort in `LIESMICH.md`). Die fünf Orte bilden eine kleine Stadt, dieselbe schwarze Katze sitzt auf jedem Bild.
+- **Speicher:** nur `localStorage`-Schlüssel `abendkurs` (geschaffte Abende, gewählte Zahlen, Ton). Adresse `#schublade-2` öffnet Band und Abend direkt.
+- **Neue Lektion:** in `kurs.js` einen Eintrag unter `abende` ergänzen, dann `node werkzeug/abendkurs/pruefe-kurs.js`. Das Skript vergleicht alles mit echtem JavaScript und prüft auch, dass die Beispiele aus Soul Watch wörtlich in `index.html` stehen. Wird dort eine zitierte Zeile geändert, meldet es sich.
+- **Wichtig, dieses Repo ist öffentlich:** Beispiele nur aus Soul Watch nehmen, nie aus privaten Projekten.
+- „VHS“ ist hier ein Wortspiel (Video-Heim-Schule). Kein Logo und kein Aussehen einer echten Volkshochschule verwenden.
+- Tests: `tests/18-abendkurs.test.js` (32 Prüfungen) und `tests/19-abendkurs-geraete.test.js` (22 Prüfungen), je ~1 Min.
+- `sw.js` bleibt unverändert (v48): Die Seite braucht keinen Eintrag, Besuchtes wird ohnehin zwischengespeichert.

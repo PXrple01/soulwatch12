@@ -55,7 +55,8 @@
       const zellen = [0, 1].map(() => [0, 1, 2].map(() => klappe(.27, .37))), gross = [0, 1, 2].map(() => klappe(.44, .74))
       const nameG = geo().flaeche(1, .3, { f: '#ffffff', rau: .7, bild: true, glatt: true }), namen = [0, 1, 2].map(() => k.teil3(nameG))
       const tafelname = n => k.schrift(n || ' ', { w: 384, h: 115, gr: 74, dick: 700, font: '"Sometype Mono", monospace', grund: '#2a2f3c', farbe: '#ffcf5a' })
-      const drei = v => { const s = v === undefined ? '' : AK.zeig(v).slice(0, 3); return [2, 1, 0].map(i => s[s.length - 1 - i] || ' ') }
+      // Drei Klappfelder. Zahlen mit mehr als drei Stellen rücken zu zweit zusammen, damit keine Ziffer fehlt.
+      const drei = v => { const s = v === undefined ? '' : AK.zeig(v), g = Math.max(1, Math.ceil(s.length / 3)), n = s.length; return [2, 1, 0].map(i => s.slice(Math.max(0, n - (i + 1) * g), Math.max(0, n - i * g)) || ' ') }
       const rausch = (a, b, i, n) => { const f = [a]; for (let j = 0; j < n; j++) f.push(String((j * 7 + i * 3 + (b.charCodeAt(0) || 0)) % 10)); f.push(b); return f }
       const drehe = (alt, neu, i, n) => alt === neu ? [neu] : neu === ' ' ? [alt, ' '] : rausch(alt, neu, i, n)
 

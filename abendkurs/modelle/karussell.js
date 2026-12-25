@@ -4,7 +4,9 @@
 ;(() => {
   'use strict'
   const AK = globalThis.AK
-  const ZIFFER = { 0: '01110100011000110001100011000101110', 1: '00100011000010000100001000010001110', 2: '01110100010000100010001000100011111', 3: '11111000100010000010000011000101110', 4: '00010001100101010010111110001000010', 5: '11111100001111000001000011000101110', 6: '00110010001000011110100011000101110', 7: '11111000010001000100010000100001000', 8: '01110100011000101110100011000101110', 9: '01110100011000101111000010001001100', '-': '00000000000000011111000000000000000', '.': '00000000000000000000000000110001100', '?': '01110100010000100010001000000000100' }
+  const ZIFFER = { 0: '01110100011000110001100011000101110', 1: '00100011000010000100001000010001110', 2: '01110100010000100010001000100011111', 3: '11111000100010000010000011000101110', 4: '00010001100101010010111110001000010', 5: '11111100001111000001000011000101110', 6: '00110010001000011110100011000101110', 7: '11111000010001000100010000100001000', 8: '01110100011000101110100011000101110', 9: '01110100011000101111000010001001100', '-': '00000000000000011111000000000000000', '.': '00000000000000000000000000110001100', '?': '01110100010000100010001000000000100', e: '00000000000111010001111111000001110' }
+  // Bis fünf Stellen passen auf die Trommel, darüber schreibt sie wie ein Taschenrechner: 9.6e7
+  const passend = v => { const s = AK.zeig(v); return s.length <= 5 ? s : Number(v).toExponential(1).replace('+', '') }
   AK.modell('karussell', {
     buehne: { eye: [-3, 2.15, 8.6], t: .155, b: -.325, cx: .06 },
     fuss: { x: 0, z: 0, w: 1.38, d: 1.38, rund: true, weich: 2.6, tief: .7, schatten: .4, reich: 4.4 }, nass: .34,
@@ -34,7 +36,7 @@
         sitz.push(k.teil3(s))
       }
       // Glühbirnen: Zahl auf der Trommel, Kranz am Dach, Rand am Podest
-      const bg = geo().kugel(1, 6, { f: '#ffffff', rau: .18, glatt: true }), zahl = k.teil3(bg, { viele: 210, schatten: false }), kranz = k.teil3(bg, { viele: 48, schatten: false }), rand = k.teil3(bg, { viele: 32, schatten: false })
+      const bg = geo().kugel(1, 6, { f: '#ffffff', rau: .18, glatt: true }), zahl = k.teil3(bg, { viele: 7 * 41, schatten: false }), kranz = k.teil3(bg, { viele: 48, schatten: false }), rand = k.teil3(bg, { viele: 32, schatten: false })
       const hof = k.schein({ f: '#ffb84a' }), hof2 = k.schein({ f: '#ff9a4a' })
       // Schild mit dem Rundenzähler
       const sg = geo(); sg.an(T(0, 0, 0)).rund(.17, .05, 20, pflaume); sg.an(T(0, .05, 0)).rund(.026, .92, 10, gold); const mast = k.teil3(sg)
@@ -69,7 +71,7 @@
           if (s.art === 'let' && s.name === zielname) wert = u > .45 ? s.wert : undefined
           if (teilrunde) { const vor = wertBis(teilrunde.r.von + 1, zielname), nach = wertBis(teilrunde.r.bis, zielname); wert = teilrunde.g < .5 ? vor : nach }
           if (s.art === 'fertig') wert = s.wert
-          const text = wert === undefined ? '' : AK.zeig(wert).slice(0, 5), sp = Math.max(17, text.length * 6 - 1), g = 17 / sp, da = s.art === 'let' && s.name === zielname ? teil(u, .45, .75) : 1, jubel = s.art === 'fertig' ? teil(u, .1, .5) : 0
+          const text = wert === undefined ? '' : passend(wert), sp = Math.max(17, text.length * 6 - 1), g = 17 / sp, da = s.art === 'let' && s.name === zielname ? teil(u, .45, .75) : 1, jubel = s.art === 'fertig' ? teil(u, .1, .5) : 0
           const L = zahl.werte, start = Math.floor((sp - (text.length * 6 - 1)) / 2); let c = 0
           for (let r = 0; r < 7; r++) for (let q = 0; q < sp; q++) {
             const o = q - start, z = Math.floor(o / 6), m = o - z * 6, an = o >= 0 && z < text.length && m < 5 && (ZIFFER[text[z]] || ZIFFER['?'])[r * 5 + m] === '1', a = (q - (sp - 1) / 2) * .134 * g, R = .75

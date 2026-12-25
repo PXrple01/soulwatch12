@@ -19,8 +19,9 @@
       wozu: 'Ein Programm muss sich Dinge merken. Dafür gibt es Schubladen mit Namen.',
       frage: n => `Was liegt am Ende in \`${n}\`?`,
       echt: {
-        app: 'ChessX', datei: 'src/ui/cinema.js', zeilen: ['let running = false;', '// … und sobald eine Szene startet:', 'running = true;'],
-        text: 'Dein Schachkino merkt sich in `running`, ob gerade eine Szene läuft. Solange dort `true` liegt, startet keine zweite. `true` und `false` heißen ja und nein. Auch das sind Werte.'
+        titel: 'So merkt sich Soul Watch deinen Finger', datei: 'index.html',
+        zeilen: ['let finDrag=false;', '// … und sobald dein Finger den Kompass berührt:', 'finDrag=true;'],
+        text: 'Im Finder schiebst du einen Punkt über den Stimmungs-Kompass. In `finDrag` steht, ob dein Finger gerade drückt. Lässt du los, kommt wieder `false` hinein. `true` und `false` heißen ja und nein. Auch das sind Werte.'
       },
       satz: {
         let: s => nurKopie(s) ? `In ${s.rechnung.liest[0].name} liegt die ${z(s.wert)}. Eine Kopie davon kommt in die neue Schublade ${s.name}.`
@@ -79,8 +80,9 @@
       wozu: 'Ein Programm muss sich entscheiden können. Eine Frage, zwei Gleise.',
       frage: n => `Was steht am Ende in \`${n}\`?`,
       echt: {
-        app: 'ChessX', datei: 'src/data/pgn.js', zeilen: ["if (total < 180) return 'bullet';", "if (total < 600) return 'blitz';", "return 'rapid';"],
-        text: '`total` ist die geschätzte Dauer einer Partie in Sekunden. Unter drei Minuten ist es Bullet, unter zehn Minuten Blitz, sonst Rapid. Nach einem `return` ist Schluss, darum geht es hier ohne `else`.'
+        titel: 'So entscheidet Soul Watch über Konfetti', datei: 'index.html',
+        zeilen: ['if(n>=RMAX)confetti()'],
+        text: '`n` ist deine Bewertung, `RMAX` die höchste, also 10. Bei vollen zehn Punkten regnet es Konfetti. Bei 9 passiert nichts, denn ohne `else` geht es einfach weiter. Wie das Konfetti entsteht, zeigt die nächste Kassette.'
       },
       satz: {
         let: s => `Auf der Tafel steht jetzt ${s.name}: ${z(s.wert)}.`,
@@ -142,8 +144,9 @@
       wozu: 'Computer sind gut darin, dasselbe noch einmal zu tun. Eine Runde, noch eine Runde.',
       frage: n => `Was steht am Ende in \`${n}\`?`,
       echt: {
-        app: 'Soul Watch', datei: 'index.html', zeilen: ['for(let i=0;i<42;i++){', '  const s=document.createElement("span");', '  // … Farbe, Drehung und Tempo auswürfeln', '}'],
-        text: 'Das ist dein Konfetti. 42 Runden, jede Runde baut ein Schnipsel. `i` läuft dabei von 0 bis 41, denn bei 42 stimmt `i<42` nicht mehr.'
+        titel: 'So wirft Soul Watch Konfetti', datei: 'index.html',
+        zeilen: ['for(let i=0;i<42;i++){', '  const s=document.createElement("span");', '  // … Farbe, Drehung und Tempo auswürfeln', '}'],
+        text: 'Gibst du volle zehn Punkte, laufen diese 42 Runden. Jede baut einen Schnipsel. `i` geht dabei von 0 bis 41, denn bei 42 stimmt `i<42` nicht mehr.'
       },
       satz: {
         let: s => `Vor der Fahrt steht ${s.name} auf ${z(s.wert)}.`,
@@ -204,7 +207,8 @@
       wozu: 'Ein Rezept einmal aufschreiben und dann so oft backen, wie du willst.',
       frage: n => `Was steht am Ende in \`${n}\`?`,
       echt: {
-        app: 'Soul Watch', datei: 'index.html', zeilen: ['const lvlNeed=L=>100+50*(L-1)'],
+        titel: 'So rechnet Soul Watch dein nächstes Level aus', datei: 'index.html',
+        zeilen: ['const lvlNeed=L=>100+50*(L-1)'],
         text: 'Auch das ist eine Funktion, nur kürzer geschrieben: Der Pfeil `=>` ersetzt `function` und `return`. Hinein kommt dein Level, heraus kommt, wie viele Punkte das nächste kostet. `lvlNeed(10)` ergibt 550.'
       },
       satz: {
@@ -263,8 +267,9 @@
       wozu: 'Viele Werte unter einem Namen. Jeder wohnt in seinem Stockwerk, unten ist Nummer 0.',
       frage: n => `Was leuchtet am Ende für \`${n}\` auf dem Dach?`,
       echt: {
-        app: 'ChessX', datei: 'src/training/scout.js', zeilen: ['const last = archives[archives.length - 1];'],
-        text: '`archives` ist die Liste aller Monate, in denen ein Gegner gespielt hat. Der letzte Eintrag ist der neueste Monat. Es ist genau die Zeile vom vierten Abend.'
+        titel: 'So findet Soul Watch den richtigen Monat', datei: 'index.html',
+        zeilen: ['const MON=["Jan","Feb","Mär",', '           "Apr","Mai","Jun",', '           "Jul","Aug","Sep",', '           "Okt","Nov","Dez"];', '// … und unter jedem Balken der Statistik:', 'MON[d.getMonth()]'],
+        text: 'Der Kalender in JavaScript zählt wie der Aufzug ab null: `getMonth()` liefert im Januar die 0 und im Dezember die 11. Darum trifft `MON[d.getMonth()]` ohne Umrechnen den richtigen Namen.'
       },
       satz: {
         let: s => {

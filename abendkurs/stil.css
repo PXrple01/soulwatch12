@@ -8,7 +8,10 @@
   color-scheme:light;
   --gelb:#f7c325;--tinte:#15161c;--papier:#fffdf3;--blau:#1d35d4;--rot:#d7261e;--kasten:#0b0c12;--zeile:#ffe04d;
   --titel:"Barlow Condensed",Impact,"Arial Narrow",sans-serif;--mono:"Sometype Mono",ui-monospace,Consolas,monospace;
-  --rand:clamp(16px,2.6vw,40px);--schatten:88 58 0
+  --rand:clamp(16px,2.6vw,40px);--schatten:88 58 0;
+  /* Das Bild wird nur so hoch, dass der Tippzettel noch ins Fenster passt. Kopf und Pult richten sich nach seiner Breite. */
+  --regal:252px;--luft:clamp(22px,2.6vw,44px);--hoehe:clamp(300px,calc(100svh - 408px),560px);
+  --breite:min(1500px,calc(var(--regal) + var(--luft) + var(--hoehe)*2.4 + 24px + var(--rand)*2))
 }
 *,*:before,*:after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:12px}
@@ -25,22 +28,21 @@ code{font:700 .94em/1 var(--mono);white-space:nowrap}
 .sprung:focus{top:12px}
 
 /* ---- Kopf ---- */
-.kopf{display:flex;align-items:center;gap:8px 28px;padding:18px var(--rand) 14px;max-width:1500px;margin:auto}
+.kopf{display:flex;align-items:center;gap:8px 28px;padding:18px var(--rand) 14px;max-width:var(--breite);margin:auto}
 .marke{display:flex;align-items:center;gap:12px;font-size:clamp(34px,3.4vw,46px);letter-spacing:-.01em}
 .balken{display:flex;gap:5px;transform:skewX(-16deg)}
 .balken i{width:9px;height:.66em;background:var(--rot)}.balken i:nth-child(2){background:var(--blau)}.balken i:nth-child(3){background:var(--tinte)}
-.satz{font-size:18px}
+.satz{font-size:clamp(16px,1.3vw,18px)}
 .punkte{margin-left:auto;font-weight:700;white-space:nowrap}
 .punkte b{font:800 1.75em/1 var(--titel);margin-right:.12em}
 
 /* ---- Pult: Regal links, Gerät und Zettel rechts ---- */
 .pult{
-  --regal:252px;--hoehe:clamp(300px,calc(100svh - 408px),560px);--geraet:min(100%,calc(var(--hoehe)*2.4 + 24px));
   display:grid;grid-template-columns:var(--regal) minmax(0,1fr);grid-template-areas:"regal geraet" "regal zettel";grid-template-rows:auto 1fr;
-  gap:18px clamp(22px,2.6vw,44px);padding:4px var(--rand) 56px;max-width:1500px;margin:auto
+  gap:18px var(--luft);padding:4px var(--rand) 56px;max-width:var(--breite);margin:auto
 }
-.geraet{grid-area:geraet;width:var(--geraet)}
-.zettel{grid-area:zettel;width:var(--geraet)}
+.geraet{grid-area:geraet}
+.zettel{grid-area:zettel}
 .regal{grid-area:regal}
 
 /* ---- Gerät ---- */
@@ -65,7 +67,7 @@ code{font:700 .94em/1 var(--mono);white-space:nowrap}
 @keyframes streifen{from{top:-8%;background-position:0 0}to{top:104%;background-position:140px 30px}}
 .osd{position:absolute;left:3.2cqw;top:2.6cqw;font:700 clamp(13px,1.6cqw,19px)/1 var(--mono);color:#fff;text-shadow:0 0 3px #000,1px 1px 0 #000,-1px 0 0 #000;display:flex;gap:.7em;pointer-events:none}
 .osd[data-art=REC]{color:#ff5a4d}
-.code{position:absolute;left:3.2cqw;top:6.2cqw;font:700 clamp(12.5px,1.86cqw,24px)/1 var(--mono)}
+.code{position:absolute;left:3.2cqw;top:6.2cqw;font:700 clamp(13px,1.86cqw,24px)/1 var(--mono)}
 .code li{display:flex;align-items:stretch;width:max-content;max-width:100%}
 .z{display:inline-block;white-space:pre;background:var(--kasten);color:#fff;padding:.4em .62em .4em .5em}
 .code li:first-child .z{padding-top:.62em;border-radius:3px 3px 0 0}.code li:last-child .z{padding-bottom:.62em;border-radius:0 0 3px 3px}
@@ -103,8 +105,9 @@ code{font:700 .94em/1 var(--mono);white-space:nowrap}
 .klappe{height:100%;border-radius:3px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:0 10px;color:#fffaea;background:linear-gradient(#fff3,transparent 30%,#0003),var(--band);font:800 19px/1 var(--titel);text-align:center;overflow:hidden;white-space:nowrap}
 .klappe.rein{animation:rein .45s cubic-bezier(.2,.8,.3,1)}
 @keyframes rein{0%{transform:translateY(-130%)}70%{transform:translateY(4%)}100%{transform:none}}
-.klappe b{font-weight:800;overflow:hidden;text-overflow:ellipsis}
+.klappe b{font-weight:800;line-height:1.3;overflow:hidden;text-overflow:ellipsis}
 .spule{width:30px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#0a0b0f 0 17%,#eceadf 18% 36%,transparent 37%),repeating-conic-gradient(#0000 0 50deg,#0a0b0f 50deg 60deg),radial-gradient(circle,#eceadf 0 calc(37% + var(--voll,.5)*22%),#1b1518 calc(38% + var(--voll,.5)*22%))}
+.spule.a{--voll:calc(1 - var(--p,0))}.spule.b{--voll:var(--p,0)}
 .laeuft .spule{animation:dreh 2.4s linear infinite}.spult .spule{animation:dreh .5s linear infinite reverse}
 @keyframes dreh{to{rotate:360deg}}
 .tasten{display:flex;gap:6px;flex:none}
@@ -223,7 +226,8 @@ code{font:700 .94em/1 var(--mono);white-space:nowrap}
 
 /* ---- mittlere Breiten: Gerät oben, darunter Zettel, dann das Regal quer ---- */
 @media(max-width:1080px){
-  .pult{--hoehe:clamp(250px,46vw,440px);--geraet:100%;grid-template-columns:minmax(0,1fr);grid-template-areas:"geraet" "zettel" "regal";gap:20px}
+  :root{--breite:1500px}
+  .pult{grid-template-columns:minmax(0,1fr);grid-template-areas:"geraet" "zettel" "regal";gap:20px}
   .regal{display:grid;grid-template-columns:220px minmax(0,1fr);gap:36px;align-items:center;margin-top:14px}
   .satz{display:none}
 }
@@ -240,16 +244,19 @@ code{font:700 .94em/1 var(--mono);white-space:nowrap}
   .osd{left:12px;top:12px;font-size:15px}
   .unter{position:static;width:auto;min-height:calc(2*1.35em + 16px);display:grid;align-items:center;padding:8px 12px;background:#000;font-size:16.5px;line-height:1.35;text-align:center}
   .unter span{background:none;padding:0}
-  .code{position:static;background:var(--kasten);padding:6px 4px 9px;font-size:clamp(12.5px,3.75vw,15px);border-top:1px solid #2a2c37}
+  .code{position:static;background:var(--kasten);padding:6px 4px 9px;font-size:clamp(13px,3.75vw,15px);border-top:1px solid #2a2c37}
+  .code li{display:block;width:auto;padding-left:2.3em;text-indent:-2.3em}
+  .code li>*{text-indent:0}
   .code .z{padding-block:.42em!important;border-radius:0!important;background:none}
+  .code .echo{display:inline-block}
   .echo{margin-left:.1em}
+  .motte svg{width:36px;left:-4px;top:-15px}
   .laufwerk{padding:9px 0 12px}
   .front{gap:6px}
   .tasten{flex:1;gap:5px}
   .tasten button,.tasten .haupt{flex:1 1 0;width:auto;min-width:0;height:52px;padding:0;place-content:center}
   .tasten .haupt{flex-grow:1.35}
   .tasten button span:not(#playwort),.tonknopf span,.anzeige{display:none}
-  .tasten button span{font-size:12.5px}
   .tonknopf{width:46px;height:52px;padding:0;place-content:center;margin:0}
   .zettel{padding:16px 12px 0}
   .register{padding:0 6px;gap:4px}
@@ -270,5 +277,5 @@ code{font:700 .94em/1 var(--mono);white-space:nowrap}
   .seiten h3{font-size:clamp(23px,7.5vw,31px);white-space:nowrap}
   .seiten{columns:1;margin-inline:-6px;padding-inline:18px;background:repeating-linear-gradient(transparent 0 calc(var(--l) - 1px),#b9cdec calc(var(--l) - 1px) var(--l)) 0 calc(var(--l)*.5 - 5px),var(--papier)}
 }
-@media(max-width:340px){.karte{font-size:34px}#playwort{font-size:11.5px!important}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.stoerung{display:none}}
+@media(max-width:340px){.karte{font-size:34px}.haupt{letter-spacing:-.03em}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important}.stoerung{display:none}}
