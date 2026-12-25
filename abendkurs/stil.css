@@ -145,7 +145,7 @@ code{font:700 .94em/1 var(--mono);white-space:nowrap}
   position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.92fr);gap:14px clamp(20px,3vw,44px);align-items:center;min-height:166px;padding:18px clamp(16px,2.2vw,30px) 20px;
   background:linear-gradient(100deg,#fffef8,var(--papier) 40%,#fbf5e2);border-radius:5px;box-shadow:0 1px 1px rgb(var(--schatten)/.4),0 16px 24px -14px rgb(var(--schatten)/.55)
 }
-.text h2{font-size:clamp(25px,2.35vw,33px)}
+.text h2{font-size:clamp(25px,3.5cqw,33px)}
 .text h2 code{font-size:.82em;color:var(--blau)}
 .text p{margin-top:8px;max-width:56ch;text-wrap:pretty}
 .text code{color:var(--blau)}
@@ -226,11 +226,21 @@ code{font:700 .94em/1 var(--mono);white-space:nowrap}
 
 /* ---- mittlere Breiten: Gerät oben, darunter Zettel, dann das Regal quer ---- */
 @media(max-width:1080px){
-  :root{--breite:1500px}
+  :root{--breite:min(1500px,calc(var(--hoehe)*2.4 + 24px + var(--rand)*2))}
   .pult{grid-template-columns:minmax(0,1fr);grid-template-areas:"geraet" "zettel" "regal";gap:20px}
   .regal{display:grid;grid-template-columns:220px minmax(0,1fr);gap:36px;align-items:center;margin-top:14px}
   .satz{display:none}
 }
+/* ---- niedrige Fenster (kleiner Laptop, Ansicht neben dem Chat): Kopf und Zettel rücken zusammen, damit die Frage ohne Scrollen zu sehen ist ---- */
+@media(min-width:701px) and (max-height:708px){
+  :root{--hoehe:clamp(290px,calc(100svh - 322px),560px)}
+  .kopf{padding-block:8px}
+  .satz{font-size:16px;line-height:1.25}
+  .pult{row-gap:10px}
+  .blatt{padding-block:12px;min-height:0}
+  .karte{height:60px;font-size:36px}
+}
+@media(min-width:701px) and (max-width:780px){.code .z{padding-block:.3em}}
 /* ---- Handy: Bild rechts angeschnitten, Untertitel und Code darunter ---- */
 @media(max-width:700px){
   body{font-size:16.5px}

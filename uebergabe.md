@@ -615,6 +615,7 @@ Eigene Seite `abendkurs.html`. Der Auftrag war, den Design-Plan des Skills AniLo
 - **Speicher:** nur `localStorage`-Schlüssel `abendkurs` (geschaffte Abende, gewählte Zahlen, Ton). Adresse `#schublade-2` öffnet Band und Abend direkt.
 - **Neue Lektion:** in `kurs.js` einen Eintrag unter `abende` ergänzen, dann `node werkzeug/abendkurs/pruefe-kurs.js`. Das Skript vergleicht alles mit echtem JavaScript und prüft auch, dass die Beispiele aus Soul Watch wörtlich in `index.html` stehen. Wird dort eine zitierte Zeile geändert, meldet es sich.
 - **Wichtig, dieses Repo ist öffentlich:** Beispiele nur aus Soul Watch nehmen, nie aus privaten Projekten.
+- **Langsame Geräte:** Die 3D-Bühne startet erst, wenn die Seite schon zu sehen ist. Kommt das Bild nicht nach, hört die Ruhebewegung auf, und während das Band läuft, wird gröber gezeichnet (`takt()` in `rekorder.js`). In niedrigen Fenstern rücken Kopf und Zettel zusammen, damit Frage und Antworten ohne Scrollen zu sehen sind.
 - „VHS“ ist hier ein Wortspiel (Video-Heim-Schule). Kein Logo und kein Aussehen einer echten Volkshochschule verwenden.
-- Tests: `tests/18-abendkurs.test.js` (32 Prüfungen) und `tests/19-abendkurs-geraete.test.js` (22 Prüfungen), je ~1 Min.
+- Tests: `tests/18-abendkurs.test.js` (32 Prüfungen) und `tests/19-abendkurs-geraete.test.js` (30 Prüfungen), je knapp 1 Min.
 - `sw.js` bleibt unverändert (v48): Die Seite braucht keinen Eintrag, Besuchtes wird ohnehin zwischengespeichert.

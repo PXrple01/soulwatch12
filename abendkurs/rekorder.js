@@ -263,15 +263,17 @@
 
   // ---------- Bildtakt: läuft nur, wenn man das Bild sieht ----------
   const PAUSE = 25000 // so lange bewegt sich das Bild ohne Bedienung noch, dann schont es den Akku
-  let laufend = 0, vorher = 0, gemalt = 0, regung = 0, traege = 0, lahm = false, scharf = true
+  let laufend = 0, vorher = 0, gemalt = 0, regung = 0, traege = 0, stau = 0, lahm = false, scharf = true
   const malt = () => sichtbar && !D.hidden
   function wach() { regung = performance.now(); if (!laufend && malt()) { vorher = performance.now(); laufend = requestAnimationFrame(takt) } }
   function takt(t) {
-    laufend = 0; const dt = klemm(t - vorher, 0, 60), regt = laeuft || spult || Math.abs(will - neugier) > .01
+    laufend = 0; const weg = t - vorher, dt = klemm(weg, 0, 250), regt = laeuft || spult || Math.abs(will - neugier) > .01
     if (regt) regung = t
     if (!regt && t - gemalt < 30) { laufend = requestAnimationFrame(takt); return }
-    // Langsame Geräte: in Bewegung etwas gröber zeichnen, im Stand wieder scharf und ohne Leerlauf-Bewegung
-    if (laeuft && bild) { traege = traege * .95 + (t - vorher) * .05; if (traege > 30 && guete > .5) { guete -= .25; traege = 17; lahm = true; scharf = true } }
+    // Langsame Geräte: in Bewegung gröber zeichnen, im Stand wieder scharf und ohne Leerlauf-Bewegung.
+    // Kommt das Bild schon im Leerlauf nicht nach, hört er nach etwa einer Sekunde auf. Sonst hingen die Knöpfe hinterher.
+    if (laeuft && bild) { traege = traege * .95 + weg * .05; if (traege > (guete > .5 ? 30 : 80) && guete > .25) { guete -= .25; traege = 17; lahm = true; scharf = true } }
+    else if (bild && !regt && !lahm) { stau = Math.max(0, stau + klemm(weg - 45, -15, 200)); if (stau > 500) lahm = true }
     if (bild && scharf === (lahm && !!regt)) { scharf = !scharf; masse() }
     vorher = t; gemalt = t; if (!ruhig.matches) uhr += dt / 1000
     neugier += (will - neugier) * Math.min(1, dt / 130); vor(dt); zeige(); male()
@@ -281,7 +283,7 @@
     if (!bild) return
     const n = lauf.band.length; bild.mal(ruhig.matches && laeuft && x < n ? Math.floor(x) + .9999 : x, uhr, neugier)
   }
-  function masse() { if (!bild) return; const r = el.scheibe.getBoundingClientRect(), d = Math.max(Math.min(1, devicePixelRatio || 1) * .7, Math.min(2, devicePixelRatio || 1) * (scharf ? 1 : guete)), k = Math.min(1, 1900 / (r.width * d || 1)); bild.groesse(Math.max(2, Math.round(r.width * d * k)), Math.max(2, Math.round(r.height * d * k))) }
+  function masse() { if (!bild) return; const r = el.scheibe.getBoundingClientRect(), d = Math.max(Math.min(1, devicePixelRatio || 1) * (scharf || guete > .25 ? .7 : .45), Math.min(2, devicePixelRatio || 1) * (scharf ? 1 : guete)), k = Math.min(1, 1900 / (r.width * d || 1)); bild.groesse(Math.max(2, Math.round(r.width * d * k)), Math.max(2, Math.round(r.height * d * k))) }
 
   // ---------- Bedienung ----------
   el.play.onclick = () => { AK.ton.taste(); laeuft ? (halte(), wach()) : spiele() }
@@ -354,7 +356,8 @@
   new IntersectionObserver(l => { sichtbar = l[l.length - 1].isIntersecting; if (laeuft) AK.ton.motor(sichtbar); wach() }).observe(el.scheibe)
   new ResizeObserver(() => { masse(); gezeigt = ''; zeige(); male(); if (!el.motte.hidden && tipp) motte.call(null, tipp.zeile) }).observe(el.scheibe)
   const schriften = D.fonts ? Promise.all(['800 40px "Barlow Condensed"', '700 40px "Sometype Mono"'].map(f => D.fonts.load(f))).catch(() => {}) : Promise.resolve()
-  schriften.then(() => {
+  // Erst die Seite zeigen, dann die 3D-Bühne aufbauen: Das dauert auf langsamen Geräten einen Moment.
+  schriften.then(() => new Promise(f => requestAnimationFrame(() => setTimeout(f)))).then(() => {
     try { bild = AK.buehne(el.buehne) } catch (e) { console.warn('3D nicht verfügbar', e) }
     if (bild) { masse(); bild.lade(A.b.id, lauf); bild.onzurueck = () => { male(); wach() } } else { el.flach.hidden = false; el.buehne.hidden = true; el.flach.innerHTML = '&nbsp;' }
     gezeigt = ''; zeige(); male(); wach(); D.documentElement.dataset.bereit = '1'

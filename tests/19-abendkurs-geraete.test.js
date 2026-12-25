@@ -6,6 +6,7 @@ const { GL_ARGS, oeffne, stand, modus, vorspulen, karte, tippe, text } = require
 
 L.run('19 Abendkurs auf Geräten', async (b0, t) => {
   const b = await chromium.launch({ args: GL_ARGS });
+  const b2 = await chromium.launch({ args: ['--disable-webgl', '--disable-3d-apis'] });
   try { await Promise.all([(async () => {
     // ---------- Tastatur ----------
     { const { c, page } = await L.ctx(b, L.D_VP); t.watch(page, 'Tastatur'); await oeffne(page, '#weiche-2');
@@ -52,12 +53,19 @@ L.run('19 Abendkurs auf Geräten', async (b0, t) => {
     // ---------- Reduzierte Bewegung ----------
     { const { c, page } = await L.ctx(b, L.D_VP, null, { reducedMotion: 'reduce' }); t.watch(page, 'reduziert'); await oeffne(page, '#schublade-3'); await tippe(page, false);
       t.ok(await page.evaluate(() => document.querySelector('#motte').className === 'motte sitzt' && !document.querySelector('#motte').getAnimations().length), 'reduzierte Bewegung: die Motte sitzt sofort'); await page.click('#spulen'); t.eq((await stand(page)).x, 0, 'Zurückspulen springt sofort'); await c.close(); }
-  })()]);
-  } finally { await b.close().catch(() => {}); }
+  })(), (async () => {
+    // ---------- Ohne WebGL (eigener Browser) ----------
+    { const { c, page } = await L.ctx(b2, L.D_VP); t.watch(page, 'ohne WebGL'); await oeffne(page, '#schublade-2'); t.ok(!(await stand(page)).bild, 'ohne WebGL startet die Seite trotzdem');
+      t.ok(await tippe(page, true) && /folge/.test(await text(page, '#flach')), 'statt des Modells stehen Name und Wert im Bild', await text(page, '#flach')); await c.close(); }
 
-  // ---------- Ohne WebGL ----------
-  const b2 = await chromium.launch({ args: ['--disable-webgl', '--disable-3d-apis'] });
-  try { const { c, page } = await L.ctx(b2, L.D_VP); t.watch(page, 'ohne WebGL'); await oeffne(page, '#schublade-2'); t.ok(!(await stand(page)).bild, 'ohne WebGL startet die Seite trotzdem');
-    t.ok(await tippe(page, true) && /folge/.test(await text(page, '#flach')), 'statt des Modells stehen Name und Wert im Bild', await text(page, '#flach')); await c.close();
-  } finally { await b2.close().catch(() => {}); }
+    // ---------- Niedrige Fenster: Frage und Antworten ohne Scrollen, Untertitel verdecken keinen Code (alle Abende, alle Schritte) ----------
+    for (const [w, h] of [[1200, 610], [1440, 730], [1024, 640], [701, 700]]) { const { c, page } = await L.ctx(b2, { width: w, height: h }, null, { reducedMotion: 'reduce' }); t.watch(page, `${w} × ${h}`); await oeffne(page, '#weiche-2');
+      const e = await page.evaluate(async () => { const unten = q => document.querySelector(q).getBoundingClientRect().bottom, frei = [unten('#text h2'), unten('#karten')].map(v => Math.round(innerHeight - v)), q = document.querySelector('#regler'), zu = [];
+        for (let n = 0; n < 20; n++) { document.querySelectorAll('#seiten button')[n].click(); const N = AK.pruef().schritte
+          for (let i = 0; i <= N; i++) { if (i) { q.value = i - .02; q.dispatchEvent(new Event('input')) } await new Promise(f => requestAnimationFrame(f))
+            const u = document.querySelector('#unter span').getBoundingClientRect(), code = Math.max(...[...document.querySelectorAll('#code li>*')].map(k => k.getBoundingClientRect()).filter(r => r.width && r.left < u.right && r.right > u.left).map(r => r.bottom)); if (code > u.top + 1) zu.push(`${AK.pruef().band}.${AK.pruef().nr + 1}/${i}`) } }
+        return { frei, zu } });
+      t.ok(e.frei.every(v => v >= 0), `${w} × ${h}: Frage und Antworten sind ohne Scrollen zu sehen`, e.frei); t.eq(e.zu, [], `${w} × ${h}: Untertitel verdecken nie den Code`); await c.close(); }
+  })()]);
+  } finally { await b.close().catch(() => {}); await b2.close().catch(() => {}); }
 });
