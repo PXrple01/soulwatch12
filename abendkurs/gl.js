@@ -212,7 +212,6 @@ vec3 film(vec3 x){x*=.9;x=(x*(2.51*x+.03))/(x*(2.43*x+.59)+.14);x=clamp(x,0.,1.)
   float l=dot(x,vec3(.3,.59,.11));x=l+(x-l)*1.1;x=(x-.5)*1.05+.5;return clamp(x+uSchimmer*pow(1.-clamp(l,0.,1.),2.),0.,1.);}
 void main(){
   int k=int(vS.w+.5);
-  if(uArt==1){o=vec4(1.);return;}
   if(uArt==2){ // unsichtbarer Boden: fängt nur Schatten
     vec2 d=vW.xz-uFuss.xy; float c=cos(uFuss2.x),s=sin(uFuss2.x); d=vec2(c*d.x-s*d.y,s*d.x+c*d.y);
     float r=uFuss2.y>.5?length(d/uFuss.zw)-1.:length(max(abs(d)-uFuss.zw,0.))/max(uFuss.z,uFuss.w);
@@ -252,9 +251,16 @@ void main(){
   o=vec4(film(col),1.)*a;
 }`
 
-  function programm(gl) {
+  // Für die Schattenkarte zählt nur, wo die Ecken liegen. Mit dem großen Programm von oben wäre sie auf langsamen Geräten teurer als das ganze Bild.
+  const VS_SCHATTEN = `#version 300 es
+layout(location=0) in vec3 aP; layout(location=5) in vec4 aI; uniform mat4 uVP,uM;
+void main(){gl_Position=uVP*(uM*vec4(aP*aI.w+aI.xyz,1.));}`
+  const FS_SCHATTEN = `#version 300 es
+precision mediump float; void main(){}`
+
+  function programm(gl, vs, fs) {
     const p = gl.createProgram()
-    for (const [art, q] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) {
+    for (const [art, q] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
       const s = gl.createShader(art); gl.shaderSource(s, q); gl.compileShader(s)
       if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s) || 'Shader')
       gl.attachShader(p, s); gl.deleteShader(s)
@@ -335,10 +341,10 @@ void main(){
     try { gl = canvas.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true }) } catch (e) { gl = null }
     if (!gl) return null
     const N = 1024
-    let pr, sz = null, id = null, lauf = null, schatten = null, boden = null, tot = false
+    let pr, ps, sz = null, id = null, lauf = null, schatten = null, boden = null, tot = false
     function start() {
       const ext = gl.getExtension('EXT_texture_filter_anisotropic'); szene.scharf = ext ? ext.TEXTURE_MAX_ANISOTROPY_EXT : 0
-      pr = programm(gl)
+      pr = programm(gl, VS, FS); ps = programm(gl, VS_SCHATTEN, FS_SCHATTEN)
       const t = gl.createTexture(), f = gl.createFramebuffer(); gl.bindTexture(gl.TEXTURE_2D, t)
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, N, N, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null)
       for (const [a, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE], [gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL]]) gl.texParameteri(gl.TEXTURE_2D, a, v)
@@ -349,15 +355,19 @@ void main(){
     const u3 = (n, v) => gl.uniform3f(pr.U[n], v[0], v[1], v[2])
     const licht = (h, s = 1) => lin(h).map(v => v * s)
 
-    function zeichne(t, welt) {
-      const { U } = pr
+    // Ein Teil bereitlegen. Zurück kommt seine Lage in der Welt.
+    function bereite(t, welt) {
       gl.bindVertexArray(t.vao)
       if (!t.viele) { gl.vertexAttrib4f(5, 0, 0, 0, 1); gl.vertexAttrib4f(6, 1, 1, 1, 0) }
       else if (t.neu) { gl.bindBuffer(gl.ARRAY_BUFFER, t.ib); gl.bufferSubData(gl.ARRAY_BUFFER, 0, t.werte); t.neu = false }
-      const m = welt ? mal(welt, t.m) : t.m
+      return welt ? mal(welt, t.m) : t.m
+    }
+    const los = t => t.viele ? gl.drawArraysInstanced(gl.TRIANGLES, 0, t.n, t.zahl === undefined ? t.viele : t.zahl) : gl.drawArrays(gl.TRIANGLES, 0, t.n)
+    function zeichne(t, welt) {
+      const { U } = pr, m = bereite(t, welt)
       gl.uniformMatrix4fv(U.uM, false, m); gl.uniformMatrix3fv(U.uNM, false, nmat(m)); gl.uniform4fv(U.uUV, t.uv); gl.uniform4fv(U.uTon, t.ton); gl.uniform1f(U.uLicht, t.licht)
       gl.uniform1i(U.uHat, t.bild ? 1 : 0); if (t.bild) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t.bild.t) }
-      if (t.viele) gl.drawArraysInstanced(gl.TRIANGLES, 0, t.n, t.zahl === undefined ? t.viele : t.zahl); else gl.drawArrays(gl.TRIANGLES, 0, t.n)
+      los(t)
     }
 
     const B = {
@@ -381,15 +391,15 @@ void main(){
         const VP = mal(P, T(-b.eye[0], -b.eye[1], -b.eye[2]))
         const s = norm(l.richtung), c = l.mitte || [0, 1, 0], q = l.radius || 2.4
         const LP = mal([1 / q, 0, 0, 0, 0, 1 / q, 0, 0, 0, 0, -1 / (q * 2), 0, 0, 0, -1, 1], blick([c[0] + s[0] * q * 2, c[1] + s[1] * q * 2, c[2] + s[2] * q * 2], c))
-        gl.useProgram(pr.p); gl.uniform1i(U.uBild, 0); gl.uniform1i(U.uSch, 1); gl.uniformMatrix4fv(U.uLP, false, LP)
         gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.disable(gl.BLEND); gl.depthMask(true); gl.disable(gl.CULL_FACE)
         // 1. Schattenkarte aus Sicht der Lampe
         gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, null)
         gl.bindFramebuffer(gl.FRAMEBUFFER, schatten.f); gl.viewport(0, 0, N, N); gl.clear(gl.DEPTH_BUFFER_BIT)
-        gl.uniform1i(U.uArt, 1); gl.uniformMatrix4fv(U.uVP, false, LP); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 2)
-        for (const t of sz.teile) if (t.an && t.schatten && !t.art) zeichne(t, welt)
+        gl.useProgram(ps.p); gl.uniformMatrix4fv(ps.U.uVP, false, LP); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 2)
+        for (const t of sz.teile) if (t.an && t.schatten && !t.art) { gl.uniformMatrix4fv(ps.U.uM, false, bereite(t, welt)); los(t) }
         gl.disable(gl.POLYGON_OFFSET_FILL); gl.bindFramebuffer(gl.FRAMEBUFFER, null)
         // 2. Bild
+        gl.useProgram(pr.p); gl.uniform1i(U.uBild, 0); gl.uniform1i(U.uSch, 1); gl.uniformMatrix4fv(U.uLP, false, LP)
         gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
         gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, schatten.t); gl.activeTexture(gl.TEXTURE0)
         gl.uniformMatrix4fv(U.uVP, false, VP); gl.uniform3fv(U.uEye, b.eye); gl.uniform3fv(U.uSonne, s); u3('uSonneF', licht(l.sonne, l.kraft)); u3('uHimmel', licht(l.himmel, l.hell || 1)); u3('uBoden', licht(l.boden, l.hell || 1)); u3('uSchimmer', l.schimmer || [0, 0, 0])
